@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/theme.dart';
 import '../core/widgets.dart';
 import '../data/auth.dart';
 import '../data/models.dart';
@@ -35,27 +36,12 @@ class TestsScreen extends StatelessWidget {
             return const EmptyView(message: 'Abhi koi test nahi hai');
           }
           return ListView.builder(
+            padding: const EdgeInsets.only(top: 6, bottom: 10),
             itemCount: items.length,
             itemBuilder: (context, i) {
               final t = items[i];
-              return ContentTile(
-                image: '',
-                title: t.title,
-                subtitle:
-                    '${t.totalQ} Q • ${t.durationMin} min${t.exam.isNotEmpty ? ' • ${t.exam}' : ''}',
-                date: [
-                  if (t.premium) 'Premium',
-                  timeAgo(t.date),
-                ].where((e) => e.isNotEmpty).join(' • '),
-                trailing: BookmarkButton(
-                  entry: BookmarkEntry(
-                    kind: 'test',
-                    id: t.id,
-                    title: t.title,
-                    image: '',
-                    ts: DateTime.now(),
-                  ),
-                ),
+              return TestCard(
+                test: t,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => TestInfoScreen(test: t)),
                 ),
@@ -239,7 +225,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final total = _test.questions.length;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Q ${_index + 1}/$total'),
+        title: Text(_test.title, overflow: TextOverflow.ellipsis),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -252,6 +238,28 @@ class _QuizScreenState extends State<QuizScreen> {
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: Row(
+              children: [
+                Text(
+                  'Question ${_index + 1} of $total',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '${_answers.length}/$total jawab diye',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
           LinearProgressIndicator(value: (_index + 1) / total),
           Expanded(
             child: PageView.builder(
@@ -305,7 +313,7 @@ class _QuizScreenState extends State<QuizScreen> {
             width: selected ? 2 : 1,
           ),
           color: selected
-              ? scheme.primaryContainer.withValues(alpha: 0.35)
+              ? scheme.primary.withValues(alpha: 0.08)
               : Colors.transparent,
         ),
         child: Row(
@@ -347,7 +355,7 @@ class _QuizScreenState extends State<QuizScreen> {
                         duration: const Duration(milliseconds: 250),
                         curve: Curves.easeOut,
                       ),
-              child: const Text('Prev'),
+              child: const Text('Previous'),
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
@@ -515,19 +523,61 @@ class ResultCalc {
 
 // ---------------- RESULT ----------------
 
-class ResultScreen extends StatelessWidget {
+/// Stateful sirf isliye: 'View Solutions' dabane par neeche wale
+/// review hisse tak scroll karna hai. Constructor pehle jaisa hi hai.
+class ResultScreen extends StatefulWidget {
   final MockTest test;
   final Map<int, int> answers;
   const ResultScreen({super.key, required this.test, required this.answers});
 
   @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _solutionsKey = GlobalKey();
+
+  MockTest get test => widget.test;
+  Map<int, int> get answers => widget.answers;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _toSolutions() {
+    final ctx = _solutionsKey.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final r = ResultCalc.calc(test, answers);
     final total = test.questions.length;
     final pct = total == 0 ? 0 : (r.correct * 100 / total).round();
     return Scaffold(
-      appBar: AppBar(title: const Text('Result')),
+      appBar: AppBar(
+        title: const Text('Result'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_outlined),
+            tooltip: 'Share',
+            onPressed: () => Share.share(
+              'Maine "${test.title}" me ${r.score}/${total * 2} score kiya! Tum bhi try karo: https://studygyaan.in',
+            ),
+          ),
+        ],
+      ),
       body: ListView(
+        controller: _scroll,
         padding: const EdgeInsets.all(16),
         children: [
           Card(
@@ -535,32 +585,87 @@ class ResultScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Text(
-                    '$pct%',
-                    style: const TextStyle(
-                      fontSize: 52,
-                      fontWeight: FontWeight.bold,
+                  SizedBox(
+                    width: 168,
+                    height: 168,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 168,
+                          height: 168,
+                          child: CircularProgressIndicator(
+                            value: total == 0 ? 0 : pct / 100,
+                            strokeWidth: 12,
+                            backgroundColor: scheme.surfaceContainerHighest,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'NET SCORE',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.2,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${r.score}/${total * 2}',
+                              style: const TextStyle(
+                                fontSize: 32,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              '$pct% Marks',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.success,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    'Score: ${r.score} / ${total * 2}',
-                    style: const TextStyle(fontSize: 16),
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 18),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _stat(context, '${r.correct}', 'Sahi', Colors.green),
-                      _stat(context, '${r.wrong}', 'Galat', Colors.red),
-                      _stat(context, '${r.skipped}', 'Chhoote', Colors.orange),
+                      _statBox(
+                        context,
+                        Icons.check_circle_outline,
+                        '${r.correct}',
+                        'Sahi',
+                        Colors.green,
+                      ),
+                      const SizedBox(width: 10),
+                      _statBox(
+                        context,
+                        Icons.cancel_outlined,
+                        '${r.wrong}',
+                        'Galat',
+                        Colors.red,
+                      ),
+                      const SizedBox(width: 10),
+                      _statBox(
+                        context,
+                        Icons.hourglass_empty,
+                        '${r.skipped}',
+                        'Chhoote',
+                        Colors.grey,
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   Text(
-                    '+2 sahi • -${test.negMarks} galat',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+                    'Accuracy $pct% • +2 sahi • -${test.negMarks} galat',
+                    style: TextStyle(color: scheme.outline),
                   ),
                 ],
               ),
@@ -571,29 +676,30 @@ class ResultScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: FilledButton.icon(
-                  onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => QuizScreen(test: test)),
-                  ),
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Retake'),
+                  onPressed: _toSolutions,
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: const Text('View Solutions'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => Share.share(
-                    'Maine "${test.title}" me ${r.score}/${total * 2} score kiya! Tum bhi try karo: https://studygyaan.in',
+                  onPressed: () => Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (_) => QuizScreen(test: test)),
                   ),
-                  icon: const Icon(Icons.share),
-                  label: const Text('Share'),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retake Test'),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Review answers',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Container(
+            key: _solutionsKey,
+            child: const Text(
+              'Solutions • Review answers',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ),
           for (var i = 0; i < total; i++) _reviewTile(context, i),
         ],
@@ -601,19 +707,36 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _stat(BuildContext context, String n, String label, Color color) {
-    return Column(
-      children: [
-        Text(
-          n,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
+  Widget _statBox(
+    BuildContext context,
+    IconData icon,
+    String n,
+    String label,
+    Color color,
+  ) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
         ),
-        Text(label),
-      ],
+        child: Column(
+          children: [
+            Icon(icon, size: 21, color: color),
+            const SizedBox(height: 5),
+            Text(
+              n,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
+            Text(label, style: const TextStyle(fontSize: 12)),
+          ],
+        ),
+      ),
     );
   }
 

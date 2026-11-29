@@ -7,11 +7,14 @@ import '../data/auth.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
 import 'content.dart';
+import 'menu.dart';
 import 'quiz.dart';
 
-/// Home: brand header + welcome hero + quick chips + latest strips
-/// (Fast Track sabse pehle). 2026-11-10 professional redesign —
+/// Home: brand header + ghanti, greeting, search bar, quick category
+/// chips, Latest Job Alerts (Stitch job cards), Free Mock Tests aur
+/// Daily Current Affairs booster banner. 2026-11-29 Stitch redesign —
 /// sirf dikhawa badla hai, data/navigation/bookmark logic waisa hi.
+/// Tab indices (shell): 0 Home, 1 Jobs, 2 Tests, 3 Fast Track, 4 Profile.
 class HomeScreen extends StatelessWidget {
   final void Function(int) onSeeAll;
   const HomeScreen({super.key, required this.onSeeAll});
@@ -22,61 +25,35 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const _BrandTitle(),
         titleSpacing: 16,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: 'Notifications',
+            onPressed: () => _push(context, const NotifScreen()),
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 8),
         children: [
-          _welcomeCard(context),
+          _greeting(context),
+          _searchBar(context),
           _quickChips(context),
           SectionHeader(
-            title: 'Fast Track',
-            icon: Icons.bolt,
-            onSeeAll: () => onSeeAll(2),
-          ),
-          _strip<ArticleItem>(
-            icon: Icons.bolt,
-            stream: Repo.streamLatest(Repo.updates, 8, ArticleItem.fromDoc),
-            onTap: (a) => _push(
-              context,
-              ArticleScreen(kind: ContentKind.update, id: a.id),
-            ),
-          ),
-          SectionHeader(
-            title: 'Latest Govt Jobs',
+            title: 'Latest Job Alerts',
             icon: Icons.work,
             onSeeAll: () => onSeeAll(1),
           ),
-          _strip<JobItem>(
-            icon: Icons.work,
-            stream: Repo.streamLatest(Repo.jobs, 8, JobItem.fromDoc),
-            onTap: (j) => _push(context, JobDetailScreen(id: j.id)),
-          ),
+          _jobSection(context),
           SectionHeader(
-            title: 'Latest Blogs',
-            icon: Icons.article,
-            onSeeAll: () => _push(
-              context,
-              const ContentListScreen(kind: ContentKind.blog),
-            ),
-          ),
-          _strip<ArticleItem>(
-            icon: Icons.article,
-            stream: Repo.streamLatest(Repo.blogs, 8, ArticleItem.fromDoc),
-            onTap: (a) => _push(
-              context,
-              ArticleScreen(kind: ContentKind.blog, id: a.id),
-            ),
-          ),
-          SectionHeader(
-            title: 'Latest Mock Tests',
+            title: 'Free Mock Tests',
             icon: Icons.quiz,
-            onSeeAll: () => onSeeAll(3),
+            onSeeAll: () => onSeeAll(2),
           ),
-          _strip<MockTest>(
-            icon: Icons.quiz,
-            stream: Repo.streamLatest(Repo.tests, 8, MockTest.fromDoc),
-            onTap: (t) => _push(context, TestInfoScreen(test: t)),
-          ),
+          _testSection(context),
+          const SizedBox(height: 14),
+          _booster(context),
           const SizedBox(height: 24),
         ],
       ),
@@ -87,9 +64,9 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 
-  // ---------- Header / hero / chips ----------
+  // ---------- Greeting / search / chips ----------
 
-  Widget _welcomeCard(BuildContext context) {
+  Widget _greeting(BuildContext context) {
     final user = context.watch<AuthService>().user;
     final rawName = (user?.displayName ?? '').trim();
     final firstName = rawName.isEmpty ? '' : rawName.split(' ').first;
@@ -103,185 +80,157 @@ class HomeScreen extends StatelessWidget {
     final initials = firstName.isNotEmpty
         ? firstName.substring(0, 1).toUpperCase()
         : 'SG';
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-      decoration: BoxDecoration(
-        gradient: brandGradient,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.brand.withOpacity(0.35),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: scheme.primary.withValues(alpha: 0.12),
+            backgroundImage: photo.isNotEmpty ? NetworkImage(photo) : null,
+            child: photo.isEmpty
+                ? Text(
+                    initials,
+                    style: TextStyle(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hello,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -26,
-              top: -30,
-              child: Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.10),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 34,
-              bottom: -38,
-              child: Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.08),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: Colors.white.withOpacity(0.22),
-                    backgroundImage:
-                        photo.isNotEmpty ? NetworkImage(photo) : null,
-                    child: photo.isEmpty
-                        ? Text(
-                            initials,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 18,
-                            ),
-                          )
-                        : null,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          hello,
-                          style: const TextStyle(
-                            fontSize: 17.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          sub,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withOpacity(0.85),
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
+    );
+  }
+
+  /// Search screen app me alag se nahi hai — bar dabane par Jobs tab
+  /// khulta hai (wahi sabse zyada khoja jata hai).
+  Widget _searchBar(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+      child: Material(
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        child: InkWell(
+          onTap: () => onSeeAll(1),
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Icon(Icons.search, size: 20, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Search jobs, mock tests, study material',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
-                ],
-              ),
+                ),
+                Icon(
+                  Icons.tune_outlined,
+                  size: 19,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _quickChips(BuildContext context) {
-    final chips = [
-      _Chip('Jobs', Icons.work, () => onSeeAll(1)),
-      _Chip('Fast Track', Icons.bolt, () => onSeeAll(2)),
-      _Chip('Tests', Icons.quiz, () => onSeeAll(3)),
-      _Chip(
-        'Blogs',
-        Icons.article,
-        () => _push(context, const ContentListScreen(kind: ContentKind.blog)),
-      ),
-      _Chip(
-        'Stories',
-        Icons.auto_stories,
-        () => _push(context, const StoriesScreen()),
-      ),
-      _Chip(
-        'Videos',
-        Icons.ondemand_video,
-        () => _push(context, const VideosScreen()),
-      ),
-    ];
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      height: 46,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-        itemCount: chips.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final chip = chips[i];
-          return Material(
-            color: scheme.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: scheme.outlineVariant),
-            ),
-            child: InkWell(
-              onTap: chip.onTap,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: scheme.primary.withOpacity(0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(chip.icon, size: 15, color: scheme.primary),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      chip.label,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+    // Admit Card / Results / Answer Key ki alag list app me nahi hai —
+    // teeno Jobs tab par hi jate hain (wahi unka data rehta hai).
+    return CategoryChipRail(
+      items: [
+        CategoryChipItem(
+          label: 'Latest Jobs',
+          icon: Icons.work_outline,
+          color: AppTheme.brand,
+          onTap: () => onSeeAll(1),
+        ),
+        CategoryChipItem(
+          label: 'Admit Card',
+          icon: Icons.badge_outlined,
+          color: AppTheme.success,
+          onTap: () => onSeeAll(1),
+        ),
+        CategoryChipItem(
+          label: 'Results',
+          icon: Icons.assignment_turned_in_outlined,
+          color: const Color(0xFF7C3AED),
+          onTap: () => onSeeAll(1),
+        ),
+        CategoryChipItem(
+          label: 'Answer Key',
+          icon: Icons.key_outlined,
+          color: const Color(0xFFD97706),
+          onTap: () => onSeeAll(1),
+        ),
+        CategoryChipItem(
+          label: 'Fast Track',
+          icon: Icons.bolt_outlined,
+          color: const Color(0xFFEA580C),
+          onTap: () => onSeeAll(3),
+        ),
+        CategoryChipItem(
+          label: 'Tests',
+          icon: Icons.quiz_outlined,
+          color: AppTheme.brandDeep,
+          onTap: () => onSeeAll(2),
+        ),
+      ],
     );
   }
 
-  // ---------- Content strips ----------
+  // ---------- Sections ----------
 
-  Widget _strip<T>({
-    required IconData icon,
-    required Stream<List<T>> stream,
-    required void Function(T) onTap,
-  }) {
-    return StreamBuilder<List<T>>(
-      stream: stream,
+  Widget _jobSection(BuildContext context) {
+    return StreamBuilder<List<JobItem>>(
+      stream: Repo.streamLatest(Repo.jobs, 8, JobItem.fromDoc),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
-          return const _StripSkeleton();
+          return const _CardSkeleton();
         }
         if (snap.hasError || !(snap.hasData && snap.data!.isNotEmpty)) {
           return const SizedBox(
@@ -289,232 +238,121 @@ class HomeScreen extends StatelessWidget {
             child: EmptyView(message: 'Abhi kuch nahi — thodi der me dekho'),
           );
         }
-        final items = snap.data!;
-        return SizedBox(
-          height: 212,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, i) {
-              final item = items[i];
-              final title = _titleOf(item);
-              final image = _imageOf(item);
-              final meta = _metaOf(item);
-              final meta2 = _meta2Of(context, item);
-              final badge = _badgeOf(item);
-              final bm = _bookmarkOf(item);
-              return SizedBox(
-                width: 232,
-                child: Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onTap(item),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Stack(
-                          children: [
-                            ThumbImage(
-                              url: image,
-                              height: 104,
-                              radius: 0,
-                              icon: icon,
-                            ),
-                            if (badge != null)
-                              Positioned(
-                                left: 8,
-                                top: 8,
-                                child: badge,
-                              ),
-                            Positioned(
-                              right: 6,
-                              top: 6,
-                              child: BookmarkButton(entry: bm),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                  height: 1.28,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                meta,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                              ),
-                              if (meta2 != null) ...[
-                                const SizedBox(height: 3),
-                                meta2,
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
+        final items = snap.data!.take(4).toList();
+        return Column(
+          children: [
+            for (final j in items)
+              JobCard(
+                job: j,
+                onTap: () => _push(context, JobDetailScreen(id: j.id)),
+              ),
+          ],
         );
       },
     );
   }
 
-  String _titleOf(dynamic item) {
-    if (item is JobItem) return item.title;
-    if (item is MockTest) return item.title;
-    if (item is ArticleItem) return item.title;
-    return '';
+  Widget _testSection(BuildContext context) {
+    return StreamBuilder<List<MockTest>>(
+      stream: Repo.streamLatest(Repo.tests, 8, MockTest.fromDoc),
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const _CardSkeleton();
+        }
+        if (snap.hasError || !(snap.hasData && snap.data!.isNotEmpty)) {
+          return const SizedBox(
+            height: 60,
+            child: EmptyView(message: 'Abhi kuch nahi — thodi der me dekho'),
+          );
+        }
+        final items = snap.data!.take(3).toList();
+        return Column(
+          children: [
+            for (final t in items)
+              TestCard(
+                test: t,
+                onTap: () => _push(context, TestInfoScreen(test: t)),
+              ),
+          ],
+        );
+      },
+    );
   }
 
-  String _imageOf(dynamic item) {
-    if (item is JobItem) return item.image;
-    if (item is ArticleItem) return item.image;
-    return '';
-  }
-
-  String _metaOf(dynamic item) {
-    if (item is JobItem) {
-      return [item.org, timeAgo(item.date)]
-          .where((e) => e.isNotEmpty)
-          .join(' • ');
-    }
-    if (item is MockTest) {
-      return '${item.totalQ} Q • ${timeAgo(item.date)}';
-    }
-    if (item is ArticleItem) {
-      return [item.category, timeAgo(item.date)]
-          .where((e) => e.isNotEmpty)
-          .join(' • ');
-    }
-    return '';
-  }
-
-  /// Dusri meta line — job par posts + last date (sabse kaam ki jaankari),
-  /// test par samay + exam, article par author.
-  Widget? _meta2Of(BuildContext context, dynamic item) {
-    final soft = Theme.of(context).colorScheme.onSurfaceVariant;
-    Widget line(IconData icon, String text,
-        {Color? color, bool bold = false, double maxW = 196}) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: color ?? soft),
-          const SizedBox(width: 4),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxW),
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-                color: color ?? soft,
+  /// Booster banner — Daily Current Affairs asal me Blogs list hi hai.
+  Widget _booster(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        gradient: brandGradient,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.menu_book_outlined,
+                color: Colors.white,
+                size: 22,
               ),
             ),
-          ),
-        ],
-      );
-    }
-
-    if (item is JobItem) {
-      final parts = <Widget>[];
-      final vac = item.vacancies.trim();
-      if (vac.isNotEmpty) {
-        parts.add(line(Icons.people_outline, '$vac Posts', maxW: 92));
-      }
-      final last = item.lastDate.trim();
-      if (last.isNotEmpty) {
-        if (parts.isNotEmpty) parts.add(const SizedBox(width: 10));
-        parts.add(line(
-          Icons.event_outlined,
-          last,
-          color: const Color(0xFFDC2626),
-          bold: true,
-          maxW: 96,
-        ));
-      }
-      if (parts.isEmpty) return null;
-      return Row(mainAxisSize: MainAxisSize.min, children: parts);
-    }
-    if (item is MockTest) {
-      final bits = <String>[];
-      if (item.durationMin > 0) bits.add('${item.durationMin} min');
-      if (item.exam.trim().isNotEmpty) bits.add(item.exam.trim());
-      if (bits.isEmpty) return null;
-      return line(Icons.timer_outlined, bits.join(' • '));
-    }
-    if (item is ArticleItem) {
-      final author = item.author.trim();
-      if (author.isEmpty) return null;
-      return line(Icons.person_outline, author);
-    }
-    return null;
-  }
-
-  /// Cover ke upar ka chhota badge — job/article par category,
-  /// premium test par PREMIUM (amber).
-  Widget? _badgeOf(dynamic item) {
-    if (item is MockTest && item.premium) {
-      return const CoverBadge(label: 'Premium', accent: true);
-    }
-    String cat = '';
-    if (item is JobItem) cat = item.category.trim();
-    if (item is ArticleItem) cat = item.category.trim();
-    if (item is MockTest) cat = item.category.trim();
-    if (cat.isEmpty) return null;
-    return CoverBadge(label: cat);
-  }
-
-  BookmarkEntry _bookmarkOf(dynamic item) {
-    if (item is JobItem) {
-      return BookmarkEntry(
-        kind: 'job',
-        id: item.id,
-        title: item.title,
-        image: item.image,
-        ts: DateTime.now(),
-      );
-    }
-    if (item is MockTest) {
-      return BookmarkEntry(
-        kind: 'test',
-        id: item.id,
-        title: item.title,
-        image: '',
-        ts: DateTime.now(),
-      );
-    }
-    final a = item as ArticleItem;
-    return BookmarkEntry(
-      kind: 'article',
-      id: a.id,
-      title: a.title,
-      image: a.image,
-      ts: DateTime.now(),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Daily Current Affairs Capsule',
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Aaj ki badi khabrein — Blogs me padho',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                onTap: () => _push(
+                  context,
+                  const ContentListScreen(kind: ContentKind.blog),
+                ),
+                borderRadius: BorderRadius.circular(10),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                  child: Text(
+                    'Read Now',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.brandDeep,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -561,10 +399,9 @@ class _BrandTitle extends StatelessWidget {
   }
 }
 
-/// Loading ke samay spinner ki jagah card-jaisi khaali aakriti —
-/// professional apps aise hi dikhte hain.
-class _StripSkeleton extends StatelessWidget {
-  const _StripSkeleton();
+/// Loading ke samay spinner ki jagah card-jaisi khaali aakriti.
+class _CardSkeleton extends StatelessWidget {
+  const _CardSkeleton();
 
   @override
   Widget build(BuildContext context) {
@@ -580,43 +417,28 @@ class _StripSkeleton extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      height: 212,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: 3,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemBuilder: (_, __) => SizedBox(
-          width: 232,
-          child: Card(
-            margin: EdgeInsets.zero,
+    return Column(
+      children: [
+        for (var i = 0; i < 2; i++)
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Padding(
-              padding: const EdgeInsets.all(11),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  block(210, 92, 10),
-                  const SizedBox(height: 12),
-                  block(190, 13),
-                  const SizedBox(height: 7),
-                  block(150, 13),
+                  block(120, 12),
                   const SizedBox(height: 10),
-                  block(110, 11),
+                  block(240, 14),
+                  const SizedBox(height: 7),
+                  block(180, 14),
+                  const SizedBox(height: 10),
+                  block(140, 11),
                 ],
               ),
             ),
           ),
-        ),
-      ),
+      ],
     );
   }
-}
-
-class _Chip {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  const _Chip(this.label, this.icon, this.onTap);
 }

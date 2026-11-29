@@ -8,7 +8,10 @@ import 'home.dart';
 import 'menu.dart';
 import 'quiz.dart';
 
-/// Bottom-nav shell: Home / Jobs / Fast Track / Tests / Menu.
+/// Bottom-nav shell: Home / Jobs / Tests / Fast Track / Profile.
+/// (Stitch design me Material tab tha, lekin app me study-material ka
+/// alag data source nahi hai — is slot me Fast Track hi rakha hai,
+/// Profile slot me purana MenuScreen naye roop me aata hai.)
 class Shell extends StatefulWidget {
   const Shell({super.key});
 
@@ -38,8 +41,8 @@ class _ShellState extends State<Shell> {
         children: [
           HomeScreen(onSeeAll: _go),
           const ContentListScreen(kind: ContentKind.job),
-          const ContentListScreen(kind: ContentKind.update),
           const TestsScreen(),
+          const ContentListScreen(kind: ContentKind.update),
           const MenuScreen(),
         ],
       ),
@@ -58,19 +61,19 @@ class _ShellState extends State<Shell> {
             label: 'Jobs',
           ),
           NavigationDestination(
-            icon: Icon(Icons.bolt_outlined),
-            selectedIcon: Icon(Icons.bolt),
-            label: 'Fast Track',
-          ),
-          NavigationDestination(
             icon: Icon(Icons.quiz_outlined),
             selectedIcon: Icon(Icons.quiz),
             label: 'Tests',
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu),
-            selectedIcon: Icon(Icons.menu_open),
-            label: 'Menu',
+            icon: Icon(Icons.bolt_outlined),
+            selectedIcon: Icon(Icons.bolt),
+            label: 'Fast Track',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
           ),
         ],
       ),
