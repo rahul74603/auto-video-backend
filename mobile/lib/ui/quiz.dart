@@ -187,6 +187,7 @@ class QuizScreen extends StatefulWidget {
 class _QuizScreenState extends State<QuizScreen> {
   late final PageController _controller;
   final Map<int, int> _answers = {};
+  final Set<int> _marked = {};
   int _index = 0;
   late int _remaining;
   Timer? _timer;
@@ -260,6 +261,30 @@ class _QuizScreenState extends State<QuizScreen> {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              children: [
+                _statusCount(
+                  context,
+                  AppTheme.success,
+                  '${_answers.length} Answered',
+                ),
+                const SizedBox(width: 16),
+                _statusCount(
+                  context,
+                  Colors.orange,
+                  '${_marked.where((i) => !_answers.containsKey(i)).length} Marked',
+                ),
+                const SizedBox(width: 16),
+                _statusCount(
+                  context,
+                  Theme.of(context).colorScheme.outline,
+                  '${total - _answers.length - _marked.where((i) => !_answers.containsKey(i)).length} Left',
+                ),
+              ],
+            ),
+          ),
           LinearProgressIndicator(value: (_index + 1) / total),
           Expanded(
             child: PageView.builder(
@@ -272,6 +297,17 @@ class _QuizScreenState extends State<QuizScreen> {
           _bottomBar(total),
         ],
       ),
+    );
+  }
+
+  Widget _statusCount(BuildContext context, Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.circle, size: 8, color: color),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(fontSize: 12.5)),
+      ],
     );
   }
 
@@ -294,6 +330,18 @@ class _QuizScreenState extends State<QuizScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _optionTile(i, o, q.options[o], picked == o),
+          ),
+        if (picked != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _answers.remove(i)),
+              icon: const Icon(Icons.backspace_outlined, size: 18),
+              label: const Text('Clear Response'),
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+            ),
           ),
       ],
     );
@@ -355,13 +403,44 @@ class _QuizScreenState extends State<QuizScreen> {
                         duration: const Duration(milliseconds: 250),
                         curve: Curves.easeOut,
                       ),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
               child: const Text('Previous'),
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
+              onPressed: () => setState(() {
+                if (_marked.contains(_index)) {
+                  _marked.remove(_index);
+                } else {
+                  _marked.add(_index);
+                }
+              }),
+              icon: Icon(
+                _marked.contains(_index)
+                    ? Icons.bookmark
+                    : Icons.bookmark_border,
+                size: 18,
+              ),
+              label: const Text('Mark'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor:
+                    _marked.contains(_index) ? Colors.orange : null,
+                side: _marked.contains(_index)
+                    ? const BorderSide(color: Colors.orange)
+                    : null,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
               onPressed: () => _palette(total),
-              icon: const Icon(Icons.grid_view),
+              icon: const Icon(Icons.grid_view, size: 18),
               label: Text('${_answers.length}/$total'),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
             ),
             const Spacer(),
             FilledButton(
@@ -380,41 +459,76 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _palette(int total) {
+    final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 6,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-        ),
-        itemCount: total,
-        itemBuilder: (ctx, i) {
-          final done = _answers.containsKey(i);
-          return InkWell(
-            onTap: () {
-              Navigator.of(ctx).pop();
-              _controller.jumpToPage(i);
-            },
-            child: Container(
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: done
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Row(
+                children: [
+                  _statusCount(context, scheme.primary, 'Answered'),
+                  const SizedBox(width: 14),
+                  _statusCount(context, Colors.orange, 'Marked'),
+                  const SizedBox(width: 14),
+                  _statusCount(
+                    context,
+                    scheme.outline,
+                    'Current = kinara',
+                  ),
+                ],
               ),
-              child: Text(
-                '${i + 1}',
-                style: TextStyle(
-                  color: done ? Colors.white : null,
-                  fontWeight: FontWeight.bold,
+            ),
+            Flexible(
+              child: GridView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.all(16),
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 6,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
                 ),
+                itemCount: total,
+                itemBuilder: (ctx, i) {
+                  final done = _answers.containsKey(i);
+                  final marked = !done && _marked.contains(i);
+                  final current = i == _index;
+                  return InkWell(
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      _controller.jumpToPage(i);
+                    },
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: done
+                            ? scheme.primary
+                            : marked
+                                ? Colors.orange
+                                : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(8),
+                        border: current
+                            ? Border.all(color: scheme.primary, width: 2.5)
+                            : null,
+                      ),
+                      child: Text(
+                        '${i + 1}',
+                        style: TextStyle(
+                          color: (done || marked) ? Colors.white : null,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ));
+                },
               ),
-            ));
-          },
+            ),
+          ],
         ),
+      ),
     );
   }
 
@@ -471,9 +585,15 @@ class _QuizScreenState extends State<QuizScreen> {
         const SnackBar(content: Text('Time khatm — auto submit!')),
       );
     }
+    var elapsed = _test.durationMin * 60 - _remaining;
+    if (elapsed < 0) elapsed = 0;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) => ResultScreen(test: _test, answers: Map.of(_answers)),
+        builder: (_) => ResultScreen(
+          test: _test,
+          answers: Map.of(_answers),
+          elapsedSeconds: elapsed,
+        ),
       ),
     );
   }
@@ -528,7 +648,16 @@ class ResultCalc {
 class ResultScreen extends StatefulWidget {
   final MockTest test;
   final Map<int, int> answers;
-  const ResultScreen({super.key, required this.test, required this.answers});
+
+  /// Test me laga asal samay (seconds) — QuizScreen bhejta hai.
+  /// Null ho to Time Taken wala tile nahi banta.
+  final int? elapsedSeconds;
+  const ResultScreen({
+    super.key,
+    required this.test,
+    required this.answers,
+    this.elapsedSeconds,
+  });
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -694,6 +823,8 @@ class _ResultScreenState extends State<ResultScreen> {
             ],
           ),
           const SizedBox(height: 16),
+          _efficiencyCard(context, r),
+          const SizedBox(height: 16),
           Container(
             key: _solutionsKey,
             child: const Text(
@@ -703,6 +834,108 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           for (var i = 0; i < total; i++) _reviewTile(context, i),
         ],
+      ),
+    );
+  }
+
+  /// Efficiency Metrics — sirf asal numbers: accuracy (diye gaye
+  /// jawabon par), laga samay aur prati-sawal samay. Rank/percentile
+  /// jaisa data system me hai hi nahi, isliye woh tiles NAHI bante.
+  Widget _efficiencyCard(BuildContext context, ResultCalc r) {
+    final attempted = answers.length;
+    final acc = attempted == 0
+        ? '—'
+        : '${(r.correct * 100 / attempted).toStringAsFixed(1)}%';
+    final el = widget.elapsedSeconds;
+    final timeTaken = el == null
+        ? null
+        : '${el ~/ 60}:${(el % 60).toString().padLeft(2, '0')} / ${test.durationMin}m';
+    final avg = (el != null && attempted > 0)
+        ? '${(el / attempted).round()}s / Question'
+        : null;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Efficiency Metrics',
+              style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _metricTile(
+                  context,
+                  Icons.gps_fixed_outlined,
+                  'Accuracy',
+                  acc,
+                ),
+                if (timeTaken != null) ...[
+                  const SizedBox(width: 10),
+                  _metricTile(
+                    context,
+                    Icons.timer_outlined,
+                    'Time Taken',
+                    timeTaken,
+                  ),
+                ],
+                if (avg != null) ...[
+                  const SizedBox(width: 10),
+                  _metricTile(
+                    context,
+                    Icons.speed_outlined,
+                    'Avg / Question',
+                    avg,
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _metricTile(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 19, color: scheme.primary),
+            const SizedBox(height: 5),
+            Text(
+              value,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
