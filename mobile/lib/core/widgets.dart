@@ -563,7 +563,8 @@ class _MetaChip extends StatelessWidget {
 }
 
 /// Stitch job card — left rang-patti, org pill, title, meta chips,
-/// last-date strip aur neeche View Details + Apply Now.
+/// last-date strip aur neeche bada neela View Details button (29 Nov:
+/// bahar Apply Now hata diya - apply sirf detail screen ke andar hai).
 class JobCard extends StatelessWidget {
   final JobItem job;
   final VoidCallback onTap;
@@ -696,53 +697,28 @@ class JobCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          TextButton(
+                          const Spacer(),
+                          FilledButton(
                             onPressed: onTap,
-                            style: TextButton.styleFrom(
+                            style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 6,
+                                horizontal: 16,
+                                vertical: 9,
                               ),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              textStyle: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            child: Row(
+                            child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  'View Details',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: scheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 3),
-                                Icon(
-                                  Icons.arrow_forward,
-                                  size: 15,
-                                  color: scheme.primary,
-                                ),
+                                Text('View Details'),
+                                SizedBox(width: 5),
+                                Icon(Icons.arrow_forward, size: 15),
                               ],
                             ),
                           ),
-                          const Spacer(),
-                          if (j.applyLink.trim().isNotEmpty)
-                            FilledButton(
-                              onPressed: () =>
-                                  openExternal(context, j.applyLink),
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 9,
-                                ),
-                                textStyle: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              child: const Text('Apply Now'),
-                            ),
                         ],
                       ),
                     ],
