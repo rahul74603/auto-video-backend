@@ -59,6 +59,9 @@ class StudyGyaanApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
+        // Design (Stitch) light hai - phone dark mode me ho tab bhi app
+        // wahi safed design dikhayega jo approve hua tha (29 Nov fix).
+        themeMode: ThemeMode.light,
         navigatorKey: MessagingService.navKey,
         home: const Shell(),
       ),
