@@ -46,6 +46,77 @@ extension ContentKindX on ContentKind {
   }
 }
 
+/// Job ki lastDate string ko DateTime me badlo — formats bohot tarah ke
+/// aate hain ('28 Nov 2025', '04/12/2026', '2026-12-28', ISO...). Kuch
+/// samajh na aaye to null — caller use sabse neeche rakhta hai.
+DateTime? _parseJobDate(String raw) {
+  var s = raw.trim();
+  if (s.isEmpty) return null;
+  final iso = DateTime.tryParse(s);
+  if (iso != null) return iso;
+  // String ke andar pehla date-jaisa hissa nikalo (prefix text hata kar).
+  final m = RegExp(
+    r'(\d{1,2}\s*[A-Za-z]{3,9}\.?\s*\d{2,4}|\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}|\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2})',
+  ).firstMatch(s);
+  if (m != null) s = m.group(0)!.trim();
+  final iso2 = DateTime.tryParse(s);
+  if (iso2 != null) return iso2;
+  // dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy
+  var parts = s.split(RegExp(r'[/\-.]')).map((e) => e.trim()).toList();
+  if (parts.length == 3) {
+    final a = int.tryParse(parts[0]);
+    final b = int.tryParse(parts[1]);
+    final c = int.tryParse(parts[2]);
+    if (a != null && b != null && c != null) {
+      final y = c < 100 ? 2000 + c : c;
+      // Pehla hissa 12 se bada = din pehle wala format; warna bhi dd/mm
+      // hi Bharat me aam hai, isiliye default din-pehle.
+      final dt = DateTime(y, b, a);
+      if (dt.month == b && dt.day == a) return dt;
+      final dt2 = DateTime(y, a, b);
+      if (dt2.month == a && dt2.day == b) return dt2;
+    }
+  }
+  // '28 Nov 2025' / '28 November 2025' / 'Nov 28, 2025'
+  const months = {
+    'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
+    'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+  };
+  final words =
+      s.toLowerCase().replaceAll(',', ' ').split(RegExp(r'\s+'));
+  int? day, month, year;
+  for (final w in words) {
+    final n = int.tryParse(w);
+    if (n != null) {
+      if (n > 31 && year == null) {
+        year = n;
+      } else if (day == null) {
+        day = n;
+      } else if (year == null) {
+        year = n < 100 ? 2000 + n : n;
+      }
+      continue;
+    }
+    for (final e in months.entries) {
+      if (w.startsWith(e.key)) month = e.value;
+    }
+  }
+  if (day != null && month != null && year != null) {
+    final dt = DateTime(year, month, day);
+    if (dt.month == month && dt.day == day) return dt;
+  }
+  return null;
+}
+
+/// DateTime ko '12 Nov 2026' jaisi chhoti string me (intl package bina).
+String _fmtDate(DateTime d) {
+  const mn = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  return '${d.day} ${mn[d.month - 1]} ${d.year}';
+}
+
 // ---------------- LIST ----------------
 
 /// Stateful sirf isliye: Jobs list me category filter chips ka
@@ -60,6 +131,15 @@ class ContentListScreen extends StatefulWidget {
 
 class _ContentListScreenState extends State<ContentListScreen> {
   String _filter = 'All';
+  String _query = '';
+  bool _endingSoon = false;
+  final TextEditingController _searchCtl = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchCtl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,16 +222,47 @@ class _ContentListScreenState extends State<ContentListScreen> {
               if (j.category.trim().isNotEmpty) j.category.trim(),
           },
         ];
-        final shown = _filter == 'All'
-            ? items
+        var shown = _filter == 'All'
+            ? List<JobItem>.of(items)
             : items.where((j) => j.category.trim() == _filter).toList();
+        // Search: pehle se load hue items par hi client-side filter
+        // (title + org, case-insensitive) — koi extra query nahi.
+        final q = _query.trim().toLowerCase();
+        if (q.isNotEmpty) {
+          shown = shown
+              .where(
+                (j) =>
+                    j.title.toLowerCase().contains(q) ||
+                    j.org.toLowerCase().contains(q),
+              )
+              .toList();
+        }
+        // Ending Soon: lastDate parse karke sabse pehle khatm hone wali
+        // upar. Parse na ho to woh item sabse neeche — crash kabhi nahi.
+        if (_endingSoon) {
+          final order = List<int>.generate(shown.length, (i) => i);
+          order.sort((a, b) {
+            final da = _parseJobDate(shown[a].lastDate);
+            final db = _parseJobDate(shown[b].lastDate);
+            if (da == null && db == null) return a.compareTo(b);
+            if (da == null) return 1;
+            if (db == null) return -1;
+            final c = da.compareTo(db);
+            return c != 0 ? c : a.compareTo(b);
+          });
+          shown = [for (final i in order) shown[i]];
+        }
         return Column(
           children: [
+            _searchBar(),
+            _sortRow(),
             if (cats.length > 1) _chipRail(cats),
             Expanded(
               child: shown.isEmpty
-                  ? const EmptyView(
-                      message: 'Is category me abhi koi job nahi hai',
+                  ? EmptyView(
+                      message: q.isNotEmpty
+                          ? 'Search se kuch nahi mila'
+                          : 'Is category me abhi koi job nahi hai',
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.only(top: 4, bottom: 10),
@@ -191,6 +302,52 @@ class _ContentListScreenState extends State<ContentListScreen> {
             onSelected: (_) => setState(() => _filter = c),
           );
         },
+      ),
+    );
+  }
+
+  Widget _searchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: TextField(
+        controller: _searchCtl,
+        onChanged: (v) => setState(() => _query = v),
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Search recruitment, post, department...',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () {
+                    _searchCtl.clear();
+                    setState(() => _query = '');
+                  },
+                ),
+          isDense: true,
+        ),
+      ),
+    );
+  }
+
+  Widget _sortRow() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Row(
+        children: [
+          ChoiceChip(
+            label: const Text('Latest'),
+            selected: !_endingSoon,
+            onSelected: (_) => setState(() => _endingSoon = false),
+          ),
+          const SizedBox(width: 8),
+          ChoiceChip(
+            label: const Text('Ending Soon'),
+            selected: _endingSoon,
+            onSelected: (_) => setState(() => _endingSoon = true),
+          ),
+        ],
       ),
     );
   }
@@ -526,123 +683,382 @@ class JobDetailScreen extends StatelessWidget {
   }
 
   Widget _body(BuildContext context, JobItem j) {
+    final scheme = Theme.of(context).colorScheme;
+    final subtitle = j.highlights.isNotEmpty ? j.highlights.first : j.org;
+    final hasOverview = j.qualification.trim().isNotEmpty ||
+        j.salary.trim().isNotEmpty ||
+        j.location.trim().isNotEmpty ||
+        j.lastDate.trim().isNotEmpty ||
+        j.examDate.trim().isNotEmpty;
+    final hasLinks = j.applyLink.isNotEmpty ||
+        j.notifLink.isNotEmpty ||
+        j.siteLink.isNotEmpty ||
+        j.videoId.isNotEmpty;
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-        if (j.image.isNotEmpty) ThumbImage(url: j.image, height: 180),
-        const SizedBox(height: 12),
-        Text(
-          j.title,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          [j.org, j.category, timeAgo(j.date)]
-              .where((e) => e.isNotEmpty)
-              .join(' • '),
-          style: TextStyle(color: Theme.of(context).colorScheme.outline),
-        ),
-        const SizedBox(height: 12),
-        _infoCard(context, j),
-        if (j.notifLink.isNotEmpty ||
-            j.siteLink.isNotEmpty ||
-            j.videoId.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          const Text(
-            'Important Links',
-            style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
-        ],
-        if (j.notifLink.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => openExternal(context, j.notifLink),
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: const Text('Notification PDF'),
-          ),
-        ],
-        if (j.siteLink.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => openExternal(context, j.siteLink),
-            icon: const Icon(Icons.language),
-            label: const Text('Official Website'),
-          ),
-        ],
-        if (j.videoId.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => openExternal(
-              context,
-              'https://www.youtube.com/watch?v=${j.videoId}',
-            ),
-            icon: const Icon(Icons.play_circle_outline),
-            label: const Text('Video dekho'),
-          ),
-        ],
-        if (j.html.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Html(
-            data: j.html,
-            onLinkTap: (url, _, __) {
-              openExternal(context, url);
-            },
-          ),
-        ],
-        if (j.faqs.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          const Text(
-            'FAQs',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          for (final f in j.faqs)
-            ExpansionTile(
-              title: Text(f.q),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(f.a),
+              // Upar: org tag + category tag (Stitch detail header).
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  if (j.org.isNotEmpty)
+                    TagPill(label: j.org, color: tagAccent(j.org)),
+                  if (j.category.isNotEmpty)
+                    TagPill(
+                      label: j.category,
+                      color: tagAccent(j.category),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                j.title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  height: 1.25,
+                ),
+              ),
+              if (subtitle.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.4,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
-            ),
-        ],
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => Share.share(
-                  '${j.title}\nhttps://studygyaan.in',
-                  subject: j.title,
+              if (j.image.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                ThumbImage(url: j.image, height: 180),
+              ],
+              // Neela banner: kul posts (sirf jab vacancies asal me hai).
+              if (j.vacancies.trim().isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _postsBanner(context, j.vacancies),
+              ],
+              if (hasOverview) ...[
+                const SizedBox(height: 18),
+                _sectionTitle('Key Eligibility & Overview'),
+                const SizedBox(height: 8),
+                _overviewCard(context, j),
+              ],
+              if (j.highlights.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                _sectionTitle('Highlights'),
+                const SizedBox(height: 6),
+                for (final h in j.highlights)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Icon(
+                            Icons.circle,
+                            size: 7,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            h,
+                            style: const TextStyle(fontSize: 14, height: 1.4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+              if (j.date != null ||
+                  j.lastDate.trim().isNotEmpty ||
+                  j.examDate.trim().isNotEmpty) ...[
+                const SizedBox(height: 18),
+                _sectionTitle('Important Dates'),
+                const SizedBox(height: 8),
+                _datesCard(context, j),
+              ],
+              if (hasLinks) ...[
+                const SizedBox(height: 18),
+                _sectionTitle('Important Links & Official PDFs'),
+                const SizedBox(height: 8),
+              ],
+              if (j.applyLink.isNotEmpty) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => openExternal(context, j.applyLink),
+                    icon: const Icon(Icons.how_to_reg),
+                    label: const Text('Apply Online'),
+                  ),
                 ),
-                icon: const Icon(Icons.share),
-                label: const Text('Share'),
+                const SizedBox(height: 8),
+              ],
+              if (j.notifLink.isNotEmpty) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => openExternal(context, j.notifLink),
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: const Text('Download Notification'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (j.siteLink.isNotEmpty) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => openExternal(context, j.siteLink),
+                    icon: const Icon(Icons.language),
+                    label: const Text('Official Website'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (j.videoId.isNotEmpty)
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => openExternal(
+                      context,
+                      'https://www.youtube.com/watch?v=${j.videoId}',
+                    ),
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: const Text('Video dekho'),
+                  ),
+                ),
+              if (j.html.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Html(
+                  data: j.html,
+                  onLinkTap: (url, _, __) {
+                    openExternal(context, url);
+                  },
+                ),
+              ],
+              if (j.faqs.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                const Text(
+                  'FAQs',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                for (final f in j.faqs)
+                  ExpansionTile(
+                    title: Text(f.q),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(f.a),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => Share.share(
+                        '${j.title}\nhttps://studygyaan.in',
+                        subject: j.title,
+                      ),
+                      icon: const Icon(Icons.share),
+                      label: const Text('Share'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  BookmarkButton(
+                    entry: BookmarkEntry(
+                      kind: 'job',
+                      id: id,
+                      title: j.title,
+                      image: j.image,
+                      ts: DateTime.now(),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 12),
-            BookmarkButton(
-              entry: BookmarkEntry(
-                kind: 'job',
-                id: id,
-                title: j.title,
-                image: j.image,
-                ts: DateTime.now(),
-              ),
-            ),
-          ],
-        ),
             ],
           ),
         ),
         if (j.applyLink.isNotEmpty) _applyBar(context, j),
       ],
+    );
+  }
+
+  Widget _sectionTitle(String t) {
+    return Text(
+      t,
+      style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800),
+    );
+  }
+
+  /// Neela banner — 'TOTAL ADVERTISED POSTS' + badi sankhya (design jaisa).
+  Widget _postsBanner(BuildContext context, String vacancies) {
+    final scheme = Theme.of(context).colorScheme;
+    var v = vacancies.trim();
+    // Sirf ank hai to 'Vacancies' shabd jodo; pehle se likha ho to waisa hi.
+    if (!RegExp(r'[A-Za-z]').hasMatch(v)) v = '$v Vacancies';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: scheme.primary,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'TOTAL ADVERTISED POSTS',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+              color: scheme.onPrimary.withValues(alpha: 0.75),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            v,
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+              color: scheme.onPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Icon wali overview rows — sirf woh fields jo asal data me bhare hon.
+  /// (Age/Fee/Selection rows NAHI bante — JobItem me woh fields hi nahi.)
+  Widget _overviewCard(BuildContext context, JobItem j) {
+    final scheme = Theme.of(context).colorScheme;
+    final rows = <(IconData, String, String, bool)>[
+      if (j.qualification.trim().isNotEmpty)
+        (Icons.school_outlined, 'Qualification', j.qualification, false),
+      if (j.salary.trim().isNotEmpty)
+        (Icons.payments_outlined, 'Pay Scale', j.salary, false),
+      if (j.location.trim().isNotEmpty)
+        (Icons.place_outlined, 'Location', j.location, false),
+      if (j.lastDate.trim().isNotEmpty)
+        (Icons.event_outlined, 'Last Date', j.lastDate, true),
+      if (j.examDate.trim().isNotEmpty)
+        (Icons.calendar_month_outlined, 'Exam Date', j.examDate, false),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Column(
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(rows[i].$1, size: 20, color: scheme.primary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            rows[i].$2,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            rows[i].$3,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: rows[i].$4 ? scheme.error : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Important Dates card — Published / Last Date / Exam Date (jo hai wahi).
+  Widget _datesCard(BuildContext context, JobItem j) {
+    final scheme = Theme.of(context).colorScheme;
+    final rows = <(String, String, bool)>[
+      if (j.date != null) ('Published', _fmtDate(j.date!), false),
+      if (j.lastDate.trim().isNotEmpty) ('Last Date', j.lastDate, true),
+      if (j.examDate.trim().isNotEmpty) ('Exam Date', j.examDate, false),
+    ];
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Column(
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_outlined,
+                      size: 19,
+                      color: scheme.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      rows[i].$1,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      rows[i].$2,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: rows[i].$3 ? scheme.error : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -667,59 +1083,6 @@ class JobDetailScreen extends StatelessWidget {
               label: const Text('Apply Now'),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _infoCard(BuildContext context, JobItem j) {
-    final rows = <String, String>{
-      'Organization': j.org,
-      'Vacancies': j.vacancies,
-      'Qualification': j.qualification,
-      'Salary': j.salary,
-      'Location': j.location,
-      'Last Date': j.lastDate,
-      'Exam Date': j.examDate,
-    }..removeWhere((_, v) => v.isEmpty);
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Column(
-          children: [
-            for (final e in rows.entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 110,
-                      child: Text(
-                        e.key.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        e.value,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
         ),
       ),
     );
