@@ -190,7 +190,7 @@ class _JobEditScreenState extends State<JobEditScreen> {
       'type': _type,
       'slug': createSlug(title),
       'isLive': true,
-      'updatedAt': DateTime.now().toIso8601String(),
+      'updatedAt': DateTime.now().toUtc().toIso8601String(),
     };
   }
 
@@ -206,7 +206,7 @@ class _JobEditScreenState extends State<JobEditScreen> {
     try {
       await AdminRepo.updateJobDraft(_id, {
         ..._clean(),
-        'updatedAt': DateTime.now().toIso8601String(),
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
       });
     } catch (e) {
       if (!mounted) return;
