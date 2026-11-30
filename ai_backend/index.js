@@ -50,6 +50,82 @@ app.post("/premium-sets/auto-run", articleAuth, async (req, res) => {
     return res.status(500).json({ success: false, error: e.message });
   }
 });
+// 🎬 App publish → video trigger (POST /trigger-video)
+// App (Flutter admin) se publish karne par Firestore ka instant trigger
+// kabhi-kabhi chook jata hai (30 Nov 2026: Physiotherapist job). Isliye
+// app publish ke turant baad is endpoint ko call karta hai — ye wahi
+// repository_dispatch bhejta hai jo onJobPublishedNotify /
+// onFastTrackApprovedSendTelegram bhejta hai. Dispatcher ka Firestore
+// claim duplicate video rokta hai, isliye dono raaste chal bhi jayein
+// to video ek hi banti hai.
+app.post("/trigger-video", articleAuth, async (req, res) => {
+  try {
+    const collection = String(req.body?.collection || "");
+    const docId = String(req.body?.docId || "").trim();
+    if (collection !== "jobs" && collection !== "fast_track") {
+      return res.status(400).json({ success: false, error: "collection jobs ya fast_track hona chahiye" });
+    }
+    if (!docId || docId.length > 200 || /[\/\s]/.test(docId)) {
+      return res.status(400).json({ success: false, error: "docId galat hai" });
+    }
+    const snap = await db.collection(collection).doc(docId).get();
+    if (!snap.exists) {
+      return res.status(404).json({ success: false, error: "Document nahi mila" });
+    }
+    const d = snap.data() || {};
+    if (d.videoTriggered === true || d.videoStatus || d.youtubeVideoId || d.videoYouTubeId) {
+      return res.json({ success: true, already: true });
+    }
+    const guard = await isAutomationEnabled(db, "video_maker").catch(() => ({ enabled: true }));
+    if (!guard.enabled) {
+      return res.json({ success: false, paused: true, error: guard.reason || "Video automation paused hai" });
+    }
+    const isJob = collection === "jobs";
+    const jobData = isJob ? {
+      id: docId,
+      slug: String(d.slug || docId),
+      title: String(d.title || "Latest Govt Job"),
+      category: String(d.category || "Default"),
+      type: "JOB",
+      startDate: String(d.startDate || ""),
+      lastDate: String(d.lastDate || ""),
+      updateDate: String(d.updateDate || ""),
+      organization: String(d.organization || ""),
+      vacancies: String(d.vacancies || ""),
+    } : {
+      id: docId,
+      slug: String(d.slug || docId),
+      title: String(d.title || "Fast Track Update"),
+      category: String(d.category || "Default"),
+      type: "FAST_TRACK",
+      updateDate: String(d.updateDate || ""),
+      organization: String(d.org || ""),
+      directLink: String(d.directLink || ""),
+      shortInfo: String(d.shortInfo || ""),
+    };
+    const token = process.env.GH_TOKEN;
+    if (!token || !process.env.GITHUB_OWNER || !process.env.GITHUB_REPO) {
+      return res.status(500).json({ success: false, error: "GitHub dispatch env missing" });
+    }
+    const gh = await axios.post(
+      `https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/dispatches`,
+      { event_type: isJob ? "generate_job_video" : "generate_fasttrack_video", client_payload: { jobData } },
+      { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.v3+json", "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28" }, timeout: 15000, validateStatus: () => true }
+    );
+    if (gh.status !== 204) {
+      return res.status(502).json({ success: false, error: `GitHub dispatch status ${gh.status}` });
+    }
+    await db.collection(collection).doc(docId).update({
+      videoTriggered: true,
+      videoTriggeredAt: admin.firestore.FieldValue.serverTimestamp(),
+      videoTriggerSource: "app",
+    }).catch(() => {});
+    return res.json({ success: true, dispatched: true });
+  } catch (e) {
+    console.error("❌ trigger-video:", e);
+    return res.status(500).json({ success: false, error: e.message });
+  }
+});
 // 📱 Article → Web Story backfill endpoint (POST /stories/backfill)
 require("./article_to_story").registerStoryRoutes(app, db, admin.firestore.FieldValue);
 app.post("/seo/indexing-audit", async (req, res) => {
