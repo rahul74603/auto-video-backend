@@ -1,0 +1,49 @@
+name: 🧹 Video Trigger Sweep (har 2 ghante)
+
+# Jad (2026-11-30): Firestore ka instant video trigger kabhi-kabhi
+# publish ke baad chalta hi nahi (30 Nov: app se publish "Physiotherapist"
+# job ki video kabhi trigger hi nahi hui). Ye sweep har 2 ghante
+# pichhle 48 ghante ke published jobs/fast_track me woh items dhundhta
+# hai jinki video kabhi shuru hi nahi hui (koi video nishan nahi), aur
+# unke liye wahi repository_dispatch bhejta hai jo asal trigger bhejta
+# hai. Eric ka niyam surakshit: sirf PUBLISHED items, sirf recovery —
+# jiski video bani hai use haath nahi lagta.
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: video-trigger-sweep
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ai_backend
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: ai_backend/package-lock.json
+
+      - name: 🔧 Install dependencies
+        run: npm ci
+
+      - name: 🧹 Chhute hue video triggers dispatch karo
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: node video_trigger_sweep.js
