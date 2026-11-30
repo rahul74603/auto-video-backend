@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'models.dart';
 
@@ -7,6 +11,10 @@ import 'models.dart';
 /// se allowed hai (isAdmin = rahulkumar74603@gmail.com).
 
 const String editorialAuthor = 'StudyGyaan Editorial Team';
+
+/// Backend API (article agents wala hi base) — publish ke baad video
+/// trigger ke liye. URL public hai, secret nahi (auth ID token se hota hai).
+const String apiBase = 'https://api-hf6vlh5cpq-uc.a.run.app';
 
 /// Website createSlug mirror (AdminBrowseTab).
 String createSlug(String title) {
@@ -182,6 +190,33 @@ class AdminRepo {
       .snapshots()
       .map((s) => s.docs.map(AIDraft.fromDoc).toList());
 
+  /// Publish ke baad backend ko bolkar video dispatch karwana.
+  /// Firestore wala instant trigger kabhi-kabhi chook jata hai
+  /// (30 Nov 2026 ko pakda gaya) — ye call usi dispatch ko pakka karti
+  /// hai. Fail ho jaye to bhi publish safal rehta hai; 2-ghante wala
+  /// sweep peeche se pakad lega. Isliye result sirf bool hai.
+  static Future<bool> triggerVideo(String collection, String docId) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return false;
+      final token = await user.getIdToken();
+      final client = HttpClient();
+      try {
+        final req = await client.postUrl(Uri.parse('$apiBase/trigger-video'));
+        req.headers.contentType = ContentType.json;
+        req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+        req.write(jsonEncode({'collection': collection, 'docId': docId}));
+        final resp = await req.close();
+        final body = await resp.transform(utf8.decoder).join();
+        return resp.statusCode == 200 && body.contains('"success":true');
+      } finally {
+        client.close();
+      }
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<AIDraft?> fetchAIDraft(String id) async {
     final s = await _db.collection(aiDrafts).doc(id).get();
     if (!s.exists) return null;
@@ -263,6 +298,8 @@ class AdminRepo {
       'publishedAt': em?['publishedAt'] ?? FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+
+    await triggerVideo(target, targetId);
 
     try {
       await _db.collection(aiDrafts).doc(d.id).delete();
@@ -451,8 +488,9 @@ class AdminRepo {
     await _db.collection(jobs).doc(draftId).set({
       ...clean,
       'slug': draftId,
-      'createdAt': DateTime.now().toIso8601String(),
-    });
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+    }, SetOptions(merge: true));
+    await triggerVideo(jobs, draftId);
     try {
       await deleteJobDraft(draftId);
     } catch (_) {}
@@ -472,11 +510,13 @@ class AdminRepo {
           .snapshots()
           .map((s) => s.docs.map((d) => {'id': d.id, ...d.data()}).toList());
 
-  static Future<void> approveFT(String id) =>
-      _db.collection(fastTrack).doc(id).update({
-        'status': 'published',
-        'publishedAt': FieldValue.serverTimestamp(),
-      });
+  static Future<void> approveFT(String id) async {
+    await _db.collection(fastTrack).doc(id).update({
+      'status': 'published',
+      'publishedAt': FieldValue.serverTimestamp(),
+    });
+    await triggerVideo(fastTrack, id);
+  }
 
   static Future<void> updateFT(String id, Map<String, dynamic> patch) =>
       _db.collection(fastTrack).doc(id).update({
