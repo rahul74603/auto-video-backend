@@ -8,7 +8,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { selectDailyWindow, isEligibleIndexingApiUrl } = require("../agents/seo_indexing_agent");
+const crypto = require("node:crypto");
+
+const { selectDailyWindow, splitNotifyCandidates, isEligibleIndexingApiUrl } = require("../agents/seo_indexing_agent");
 
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = Date.UTC(2026, 10, 4, 21, 26, 41); // ek asal run ka samay
@@ -89,4 +91,77 @@ test("diagnostics: composition ka hisaab window se milta hai", () => {
   assert.equal(diagnostics.jobsInWindow + diagnostics.nonJobsInWindow, selected.length);
   assert.ok(diagnostics.rotationOffset >= 0 && diagnostics.rotationOffset < diagnostics.restSize);
   assert.equal(diagnostics.totalEntries, entries.length);
+});
+
+// ---- 2026-11-30: purane atke job pages ka rozana re-notify batch ----
+// Pehle sirf badli hui signature wale jobs notify hote the — purane jobs
+// (lastmod kabhi nahi badli) Google ko dobara kabhi nahi bheje jate the.
+
+function signatureOf(e) {
+  return crypto.createHash("sha256").update(`${e.url}|${e.lastmod || "unknown"}`).digest("hex");
+}
+
+function oldJobEntries(count, now = T0) {
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    list.push(entry(`/job/old-${i}`, new Date(now - (30 + i) * DAY).toISOString()));
+  }
+  return list;
+}
+
+test("purane unchanged jobs roz ke rotating batch me dobara notify hote hain", () => {
+  const olds = oldJobEntries(100);
+  const state = Object.fromEntries(olds.map((e) => [e.url, signatureOf(e)]));
+  const day1 = splitNotifyCandidates(olds, state, 180, 50, T0);
+  const day2 = splitNotifyCandidates(olds, state, 180, 50, T0 + DAY);
+  assert.equal(day1.changed.length, 0);
+  assert.equal(day1.renotify.length, 50);
+  assert.equal(day2.renotify.length, 50);
+  const overlap = day1.renotify.filter((e) => day2.renotify.some((f) => f.url === e.url)).length;
+  assert.ok(overlap <= 5, `lagatar do din ke re-notify batch lagbhag disjoint hone chahiye, overlap ${overlap}`);
+  const seen = new Set([...day1.renotify, ...day2.renotify].map((e) => e.url));
+  assert.equal(seen.size, 100, "do din me poora 100 purana pool cycle hona chahiye");
+});
+
+test("changed jobs pehle, re-notify sirf bachi hui limit me", () => {
+  const olds = oldJobEntries(100);
+  const fresh = [];
+  for (let i = 0; i < 170; i++) {
+    fresh.push(entry(`/job/new-${i}`, new Date(T0 - i * 60 * 1000).toISOString()));
+  }
+  const state = Object.fromEntries(olds.map((e) => [e.url, signatureOf(e)]));
+  const { changed, renotify } = splitNotifyCandidates([...fresh, ...olds], state, 180, 50, T0);
+  assert.equal(changed.length, 170);
+  assert.equal(renotify.length, 10, "180 ki limit me changed ke baad sirf 10 slot bachne chahiye");
+  assert.equal(changed.length + renotify.length, 180);
+});
+
+test("changed se limit bhar jaye to re-notify zero", () => {
+  const fresh = [];
+  for (let i = 0; i < 200; i++) {
+    fresh.push(entry(`/job/new-${i}`, new Date(T0 - i * 60 * 1000).toISOString()));
+  }
+  const olds = oldJobEntries(50);
+  const state = Object.fromEntries(olds.map((e) => [e.url, signatureOf(e)]));
+  const { changed, renotify } = splitNotifyCandidates([...fresh, ...olds], state, 180, 50, T0);
+  assert.equal(changed.length, 180);
+  assert.equal(renotify.length, 0);
+});
+
+test("koi unchanged job nahi to re-notify khaali", () => {
+  const fresh = [entry("/job/new-0", new Date(T0).toISOString())];
+  const { changed, renotify, unchangedCount } = splitNotifyCandidates(fresh, {}, 180, 50, T0);
+  assert.equal(changed.length, 1);
+  assert.equal(renotify.length, 0);
+  assert.equal(unchangedCount, 0);
+});
+
+test("non-job URLs re-notify me kabhi nahi aate", () => {
+  const olds = oldJobEntries(10);
+  const blogs = [];
+  for (let i = 0; i < 10; i++) blogs.push(entry(`/blog/page-${i}`, new Date(T0 - 40 * DAY).toISOString()));
+  const state = Object.fromEntries([...olds, ...blogs].map((e) => [e.url, signatureOf(e)]));
+  const { renotify } = splitNotifyCandidates([...olds, ...blogs], state, 180, 50, T0);
+  assert.equal(renotify.length, 10);
+  assert.ok(renotify.every((e) => e.url.includes("/job/")));
 });
