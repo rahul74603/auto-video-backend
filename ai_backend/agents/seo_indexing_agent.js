@@ -412,30 +412,63 @@ async function notifyIndexNowAll(urls) {
   }
 }
 
-async function notifyEligibleJobs(auth, candidates, state) {
+// Purane atke job pages ko roz dobara notify karna (2026-11-30):
+// notifyEligibleJobs pehle sirf wahi job URLs bhejta tha jinki signature
+// (url|lastmod) badli ho — isliye "Discovered, currently not indexed" wale
+// purane job pages, jinki lastmod kabhi nahi badli, Google ko dobara kabhi
+// notify hi nahi hote the. Ab har roz changed jobs ke baad bachi hui limit
+// me se ek ghumta hua (rotating) batch purane unchanged jobs ka bhi jata hai
+// (default 50/day, INDEXING_RENOTIFY_DAILY_CAP se badla ja sakta hai), taaki
+// poora purana pool kuch dinon me cycle ho jaye — kul milakar roz 200 ki
+// Google quota ke andar. Rotation epoch-day par based hai, isliye koi naya
+// Firestore state nahi chahiye: har roz alag hissa banta hai.
+const DEFAULT_RENOTIFY_DAILY_CAP = 50;
+
+function splitNotifyCandidates(candidates, state, limit, renotifyCap, nowOverride) {
+  const eligible = candidates.filter((entry) => isEligibleIndexingApiUrl(entry.url));
+  const changed = eligible.filter((entry) => state[entry.url] !== signatureFor(entry));
+  const unchanged = eligible.filter((entry) => state[entry.url] === signatureFor(entry));
+  const toNotifyChanged = changed.slice(0, limit);
+  const slots = Math.max(0, Math.min(renotifyCap, limit - toNotifyChanged.length));
+  let renotify = [];
+  if (slots > 0 && unchanged.length > 0) {
+    const sorted = unchanged.slice().sort((a, b) => String(a.url).localeCompare(String(b.url)));
+    const now = Number.isFinite(nowOverride) ? nowOverride : Date.now();
+    const epochDay = Math.floor(now / (24 * 60 * 60 * 1000));
+    const offset = (epochDay * slots) % sorted.length;
+    renotify = sorted.slice(offset).concat(sorted.slice(0, offset)).slice(0, slots);
+  }
+  return { changed: toNotifyChanged, renotify, unchangedCount: unchanged.length };
+}
+
+async function notifyEligibleJobs(auth, candidates, state, nowOverride) {
   if (!auth || !boolEnv("INDEXING_API_ENABLED", true)) {
-    return { enabled: false, attempted: 0, accepted: 0, failed: 0, quotaHit: false, results: [] };
+    return { enabled: false, attempted: 0, accepted: 0, failed: 0, quotaHit: false, renotified: 0, renotifyEligible: 0, results: [] };
   }
 
   const indexing = google.indexing({ version: "v3", auth });
   const limit = intEnv("INDEXING_DAILY_LIMIT", 180, 1, 200);
-  const changed = candidates
-    .filter((entry) => isEligibleIndexingApiUrl(entry.url))
-    .filter((entry) => state[entry.url] !== signatureFor(entry))
-    .slice(0, limit);
+  const renotifyCap = intEnv("INDEXING_RENOTIFY_DAILY_CAP", DEFAULT_RENOTIFY_DAILY_CAP, 0, 200);
+  const { changed, renotify, unchangedCount } = splitNotifyCandidates(
+    candidates, state, limit, renotifyCap, nowOverride
+  );
+  const queue = [
+    ...changed.map((entry) => ({ entry, renotified: false })),
+    ...renotify.map((entry) => ({ entry, renotified: true }))
+  ];
 
   const results = [];
   let quotaHit = false;
-  for (const entry of changed) {
+  for (const { entry, renotified } of queue) {
     try {
       await indexing.urlNotifications.publish({
         requestBody: { url: entry.url, type: "URL_UPDATED" }
       });
       state[entry.url] = signatureFor(entry);
-      results.push({ url: entry.url, accepted: true });
+      results.push({ url: entry.url, accepted: true, renotified });
     } catch (error) {
       const status = error.code || error.response?.status;
-      results.push({ url: entry.url, accepted: false, error: error.message, status });
+      results.push({ url: entry.url, accepted: false, renotified, error: error.message, status });
       if (status === 429) {
         quotaHit = true;
         break;
@@ -450,6 +483,8 @@ async function notifyEligibleJobs(auth, candidates, state) {
     accepted: results.filter((item) => item.accepted).length,
     failed: results.filter((item) => !item.accepted).length,
     quotaHit,
+    renotified: results.filter((item) => item.accepted && item.renotified).length,
+    renotifyEligible: unchangedCount,
     results
   };
 }
@@ -562,7 +597,7 @@ class SEOIndexingAgent {
     const state = await loadNotificationState(this.db);
     const indexingApi = mode === "auto"
       ? await notifyEligibleJobs(this.auth, cleanEntries, state)
-      : { enabled: boolEnv("INDEXING_API_ENABLED", true), attempted: 0, accepted: 0, failed: 0, quotaHit: false, results: [] };
+      : { enabled: boolEnv("INDEXING_API_ENABLED", true), attempted: 0, accepted: 0, failed: 0, quotaHit: false, renotified: 0, renotifyEligible: 0, results: [] };
 
     // IndexNow (Bing/Yandex/Seznam/Naver) — 4 endpoints par submit karo (10k/day free per endpoint)
     const indexNow = mode === "auto" && boolEnv("INDEXNOW_ENABLED", true)
@@ -638,5 +673,6 @@ module.exports = {
   normalizeUrl,
   sameCanonical,
   selectDailyWindow,
+  splitNotifyCandidates,
   summarizeAudits
 };
