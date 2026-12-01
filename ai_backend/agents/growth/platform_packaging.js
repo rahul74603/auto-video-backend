@@ -23,10 +23,13 @@ function generatePlatformPackage(content, opportunity, opts = {}) {
 }
 
 function generateYouTube(topic, org, category, hook, content) {
+    // Hook bharosemand na ho (bahut lamba/paragraph jaisa) to title
+    // topic se banao — warna title hi bekaar ho jata hai (1 Dec 2026).
+    const safeHook = (hook && hook.length <= 60) ? hook : (topic || hook);
     return {
-        title: truncate(`${hook} | ${org || 'StudyGyaan'} | ${category}`, 100),
+        title: truncate(`${safeHook} | ${org || 'StudyGyaan'} | ${category}`, 100),
         description: [
-            hook,
+            safeHook,
             '',
             org ? `📌 Organization: ${org}` : '',
             content.vacancies ? `📊 Vacancies: ${content.vacancies}` : '',

@@ -244,6 +244,21 @@ function templatesForIntent(intent, type) {
     return HOOK_TEMPLATES[type] || [];
 }
 
+// Qualification field aksar pura paragraph hota hai (notification ka
+// raw text) — use hook me daalne se video ka title usi paragraph ka
+// tukda ban jata tha (1 Dec 2026: "Qualification of the similar post
+// in Govt..." jaise title). Hook me sirf CHHOTA edu label chalega
+// (10th Pass, Graduate, ITI jaisa); lamba text aaye to edu khaali —
+// templates tab topic/org wale hook par gir jayenge.
+function cleanEdu(raw) {
+    const t = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!t) return '';
+    if (t.length > 32) return '';
+    if (/[.!?;:]/.test(t)) return '';
+    if (t.split(' ').length > 4) return '';
+    return t;
+}
+
 function extractHookFacts(content) {
     return {
         org: content.organization || content.org || '',
@@ -252,8 +267,8 @@ function extractHookFacts(content) {
         startDate: content.startDate || '',
         topic: content.title || content.topic || '',
         category: content.category || '',
-        education: content.qualification || content.edu || '',
-        edu: content.qualification || content.edu || '',  // empty if not provided
+        education: cleanEdu(content.qualification || content.edu || ''),
+        edu: cleanEdu(content.qualification || content.edu || ''),  // sirf chhota label; paragraph ho to khaali
         age: content.ageLimit || '',
         salary: content.salary || '',
         location: content.location || content.state || '',
