@@ -74,6 +74,7 @@ on:
 concurrency:
   group: video-dispatcher
   cancel-in-progress: false
+  queue: max # 1 Dec 2026: bina queue ke ek saath aaye dispatch CANCEL ho jate the (sirf 1 pending rehta tha) — videos isi se atki thi
 
 permissions:
   contents: write
