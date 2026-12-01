@@ -307,9 +307,21 @@ function generateSEO(jobData, jobCat) {
 // =========================================================
 function generateViralTitle(jobData, jobCat) {
     const currentYear = new Date().getFullYear();
-    let cleanTitle = jobData.title.length > 42
-        ? jobData.title.substring(0, 42) + "..."
-        : jobData.title;
+    let cleanTitle = String(jobData.title || '');
+    // Doc title aksar sirf post-naam ka tukda hota hai ("Member
+    // Secretary", "Faculty (Group-A)") — org ka chhota naam aage
+    // jodo taaki title padh kar samajh aaye ki kiski bharti hai.
+    const orgName = String(jobData.organization || '').trim();
+    if (orgName && cleanTitle.length < 45 && !/recruitment|bharti|vacancy/i.test(cleanTitle)) {
+        const shortOrg = (orgName.match(/\(([A-Za-z]{2,10})\)/) || [])[1]
+            || orgName.split(/\s+/).slice(0, 2).join(' ');
+        if (shortOrg && !cleanTitle.toLowerCase().includes(shortOrg.toLowerCase())) {
+            cleanTitle = `${shortOrg} ${cleanTitle}`;
+        }
+    }
+    cleanTitle = cleanTitle.length > 42
+        ? cleanTitle.substring(0, 42) + "..."
+        : cleanTitle;
 
     const hooks = {
         'Result': [

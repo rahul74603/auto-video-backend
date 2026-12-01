@@ -79,6 +79,18 @@ function hasVideoTrace(d) {
         || !!d.videoId;
 }
 
+const STUCK_MS = 3 * 60 * 60 * 1000;          // trigger ke 3 ghante baad bhi video nahi bani to atka hua
+const STUCK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // atke hue cases 7 din tak pakdo
+
+// Trigger gaya par video kabhi bani hi nahi (1 Dec 2026 ko 4 FT
+// cases mile): videoTriggered hai, lekin na videoStatus, na koi
+// YouTube id — aise doc ko dobara dispatch karo.
+function isStuck(d, age) {
+    if (d.videoTriggered !== true) return false;
+    if (d.videoStatus || d.youtubeVideoId || d.videoYouTubeId || d.videoId) return false;
+    return age >= STUCK_MS;
+}
+
 function isExcluded(d) {
     return d.videoExcluded === true || d.skipVideo === true || d.noVideo === true;
 }
@@ -105,11 +117,14 @@ async function collectJobs(db, now) {
     snap.forEach(doc => {
         const d = doc.data();
         if (d.type && d.type !== 'JOB') return;
-        if (hasVideoTrace(d) || isExcluded(d)) return;
+        if (isExcluded(d)) return;
         const t = toMs(d.createdAt);
         if (t === null) return;
         const age = now - t;
-        if (age < MIN_AGE_MS || age > MAX_AGE_MS) return;
+        if (age < MIN_AGE_MS) return;
+        const stuck = isStuck(d, age);
+        if (hasVideoTrace(d) && !stuck) return;
+        if (age > (stuck ? STUCK_MAX_AGE_MS : MAX_AGE_MS)) return;
         out.push({
             kind: 'job',
             id: doc.id,
@@ -141,11 +156,14 @@ async function collectFastTrack(db, now) {
     const out = [];
     snap.forEach(doc => {
         const d = doc.data();
-        if (hasVideoTrace(d) || isExcluded(d)) return;
+        if (isExcluded(d)) return;
         const t = toMs(d.publishedAt) || toMs(d.createdAt);
         if (t === null) return;
         const age = now - t;
-        if (age < MIN_AGE_MS || age > MAX_AGE_MS) return;
+        if (age < MIN_AGE_MS) return;
+        const stuck = isStuck(d, age);
+        if (hasVideoTrace(d) && !stuck) return;
+        if (age > (stuck ? STUCK_MAX_AGE_MS : MAX_AGE_MS)) return;
         out.push({
             kind: 'fast_track',
             id: doc.id,
