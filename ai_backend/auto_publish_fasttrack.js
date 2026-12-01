@@ -19,7 +19,7 @@
  *  - Khali article wala draft (articleHtml/content/description teeno
  *    khali) publish NAHI hoga — Eric ka pakka niyam (2026-11-12):
  *    article kabhi khali nahi jana chahiye. Aisa draft skip + log hoga.
- *  - Ek run me zyada se zyada 10 drafts (scraper ke achanak bade batch
+ *  - Ek run me SIRF 1 draft (Eric ka order 1 Dec 2026: har 4 ghante me ek)
  *    se site par ek-saath flood rokne ke liye).
  *  - Har publish par autoPublished: true likha jata hai taaki panel me
  *    pehchana ja sake ki ye auto chala tha.
@@ -31,7 +31,7 @@
 
 const admin = require('firebase-admin');
 
-const MAX_PER_RUN = 10;
+const MAX_PER_RUN = 1; // Eric ka order (1 Dec 2026): har 4 ghante me SIRF 1 publish — ek saath batch nahi
 
 function initAdmin() {
     const raw = process.env.SERVICE_ACCOUNT_JSON || process.env.FIREBASE_SERVICE_ACCOUNT;
