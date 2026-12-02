@@ -64,6 +64,47 @@ function truncate(str, max) {
     return str.substring(0, max - 3) + '...';
 }
 
+// Title ke liye surakshit katai: date (DD/MM/YYYY) kabhi beech me nahi kategi,
+// katai hamesha word boundary par hogi aur '...' nahi lagega.
+function truncateTitleSafe(str, max) {
+    if (!str || str.length <= max) return str || '';
+    let t = str.slice(0, max);
+    const fullDateEnd = /\d{1,2}\/\d{1,2}\/\d{4}$/.test(t);
+    const partialDate = t.match(/\d{1,2}\/\d{1,2}(\/\d{0,4})?$|\d{1,2}\/\d{0,2}$/);
+    if (!fullDateEnd && partialDate) {
+        t = t.slice(0, t.length - partialDate[0].length).replace(/[\s—\-|]+$/, '');
+    } else {
+        const ls = t.lastIndexOf(' ');
+        if (ls > 0) t = t.slice(0, ls);
+    }
+    return t.trim();
+}
+
+// YouTube title builder: mainKeyword + hook, 100-char cap ke andar.
+// Hook ka "Last Date ..." hissa sabse zaroori hai — pehle baaki segments
+// girenge, phir keyword word-boundary par chhota hoga; date kabhi nahi kategi.
+function smartTitle(mainKeyword, hookLine, max) {
+    max = max || 100;
+    const kw = String(mainKeyword || '').trim();
+    const hook = String(hookLine || '').trim();
+    const full = hook ? `${kw} | ${hook}` : kw;
+    if (full.length <= max) return full;
+    const segs = hook.split(' — ').map(s => s.trim()).filter(Boolean);
+    const dateSeg = segs.find(s => /last date/i.test(s));
+    if (dateSeg && segs.length > 1) {
+        const t = `${kw} | ${dateSeg}`;
+        if (t.length <= max) return t;
+        const tail = ` | ${dateSeg}`;
+        const room = max - tail.length;
+        if (room >= 30) {
+            let k = kw;
+            while (k.length > room && k.includes(' ')) k = k.slice(0, k.lastIndexOf(' '));
+            if (k.length <= room && k.length >= 30) return k + tail;
+        }
+    }
+    return truncateTitleSafe(full, max);
+}
+
 function capitalizeWords(s) {
     return String(s || '').replace(/(^|\s)(\S)/g, (m, p, c) => p + c.toUpperCase());
 }
@@ -426,7 +467,7 @@ function buildExtractivePackage(content, kw) {
     const hookLine = factHookLine(kw);
     const summary = summaryLine(content, kw);
 
-    const ytTitle = truncate(`${kw.mainKeyword} | ${hookLine}`, 100);
+    const ytTitle = smartTitle(kw.mainKeyword, hookLine, 100);
     const ytDescription = [
         `${kw.mainKeyword} — ${summary}`,
         '',
@@ -705,7 +746,7 @@ function normalizeAiPackage(parsed, content, kw) {
         .map(t => String(t || '').replace(/^#/, '').trim()).filter(Boolean))];
     const pkg = {
         youtube: {
-            title: truncate(String(parsed.youtube.title || ''), 100),
+            title: truncateTitleSafe(String(parsed.youtube.title || ''), 100),
             description: String(parsed.youtube.description || ''),
             hashtags: cleanTags(parsed.youtube.hashtags),
             tags: sanitizeTags(Array.isArray(parsed.youtube.tags) ? parsed.youtube.tags : []),
