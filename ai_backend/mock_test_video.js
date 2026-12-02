@@ -20,6 +20,7 @@ const ffmpegPath = require('ffmpeg-static');
 const FormData = require('form-data');
 const V = require('./video_state');
 const socialExtra = require('./social_extra');
+const seoMeta = require('./agents/growth/seo_metadata');
 
 // Video ki lambai (seconds) — ffmpeg ke -i output se (ffprobe binary
 // uplabdh nahi hota). Na mile to 0 (= pata nahi, normal flow chalega).
@@ -303,154 +304,62 @@ function getSubjectKey(subject) {
 }
 
 function generateMockTestSEO(subject, title, totalQuestions) {
-    const subjectKey = getSubjectKey(subject);
-    const subjectKeywords = SUBJECT_KEYWORDS[subjectKey] || SUBJECT_KEYWORDS['Default'];
-
-    const now = new Date();
-    const year = now.getFullYear();
-    const months = ['January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'];
-    const month = months[now.getMonth()];
-
-    const subjectClean = subject.replace(/[^\x20-\x7E]/g, '').trim() || 'GK';
-
-    const timeTags = [
-        `${subjectClean} Mock Test ${year}`,
-        `${subjectClean} Questions ${month} ${year}`,
-        `${subjectClean} Practice Set ${year}`,
-        `Top ${totalQuestions} ${subjectClean} Questions`,
-        `${subjectClean} Quiz ${year}`
-    ];
-
-    const allTagSources = [
-        `${subjectClean} Mock Test`,
-        `${totalQuestions} Questions ${subjectClean}`,
-        ...timeTags,
-        ...subjectKeywords,
-        ...EXAM_TAGS,
-        ...BASE_MOCK_TAGS
-    ];
-
-    const seen = new Set();
-    let finalTags = [];
-    let totalTagLength = 0;
-
-    for (let rawTag of allTagSources) {
-        const clean = sanitizeTag(rawTag);
-        if (!clean) continue;
-        if (seen.has(clean.toLowerCase())) continue;
-        if (totalTagLength + clean.length + 2 > 495) break;
-        seen.add(clean.toLowerCase());
-        finalTags.push(clean);
-        totalTagLength += clean.length + 2;
-    }
-
-    console.log(`✅ SEO: ${finalTags.length} tags | Total chars: ${totalTagLength} | Subject: ${subjectKey}`);
+    // 🔄 2026-12-02 — DYNAMIC SEO: purane fixed pools (SUBJECT_KEYWORDS /
+    // EXAM_TAGS / BASE_MOCK_TAGS) hata diye gaye. Tags ab is test ke apne
+    // subject + topic title + question-count se bante hain
+    // (agents/growth/seo_metadata.js) — har mock test ke tags alag.
+    const content = { type: 'MOCK_TEST', title: title || '', subject: subject || '', totalQuestions };
+    const kw = seoMeta.extractKeywords(content);
+    const finalTags = seoMeta.buildTags(kw);
+    const totalTagLength = finalTags.join(',').length;
+    console.log(`✅ SEO (dynamic): ${finalTags.length} tags | Total chars: ${totalTagLength} | Subject: ${subject}`);
     return finalTags;
 }
 
 function generateMockTitle(subject, totalQuestions, topicTitle = '') {
+    // 🔄 2026-12-02 — DYNAMIC SEO: title ab hamesha MAIN KEYWORD
+    // (subject/topic + Mock Test + year) se shuru hota hai aur
+    // seo_metadata ke extractive builder se banta hai. Random hook
+    // templates aur fixed suffix pools hata diye gaye. Date tag
+    // sirf jagah bache to judta hai (purani uniqueness aadat).
     const now = new Date();
-    const year = now.getFullYear();
-    // 🗓️ Har video ka title alag dikhe — date bhi jodo
     const dateTag = now.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
 
-    const subjectClean = subject.replace(/[^\x20-\x7E]/g, '').trim() || subject;
-    const subjectUpper = subjectClean.toUpperCase();
+    const content = { type: 'MOCK_TEST', title: topicTitle || '', subject: subject || '', totalQuestions };
+    const kw = seoMeta.extractKeywords(content);
+    const pkg = seoMeta.buildExtractivePackage(content, kw);
 
-    // ⭐ TOPIC-BASED TITLE (admin rule: same-jaisa naam nahi, topic ke hisaab se)
-    // Test ka asli title use karo — "Railway RRB Special Set" etc.
-    const topicClean = String(topicTitle || '')
-        .replace(/[^\x20-\x7E\u0900-\u097F]/g, ' ')  // weird symbols hatao (Hindi allowed)
-        .replace(/\s+/g, ' ')
-        .replace(/mock\s*test/gi, '')
-        .replace(/quiz/gi, '')
-        .replace(/top\s*\d+\s*(questions?|mcqs?|q&a)?/gi, '') // 2026-11-12: title ke andar ki purani "Top N" ginti hatao — asal ginti questions.length se aayegi
-        .replace(/\s+/g, ' ')
-        .trim();
-
-    if (topicClean.length >= 8) {
-        const topicHooks = [
-            `${topicClean} Mock Test: ${totalQuestions} Q&A`,
-            `${topicClean} — Top ${totalQuestions} Questions`,
-            `${topicClean} Practice Set (${totalQuestions} MCQ)`,
-        ];
-        const hook = topicHooks[Math.floor(Math.random() * topicHooks.length)];
-        let t = `${hook} | ${dateTag} | StudyGyaan`;
-        if (t.length > 100) t = `${hook} | StudyGyaan`;
-        if (t.length > 100) t = t.substring(0, 97) + '...';
-        return t;
-    }
-
-    // Fallback (topic nahi mila): purane hooks + date for uniqueness
-    const safeHooks = [
-        `Top ${totalQuestions} ${subjectUpper} Questions`,
-        `${subjectUpper} Mock Test ${totalQuestions} QandA`,
-        `${totalQuestions} Important ${subjectUpper} Questions`,
-        `${subjectUpper} Practice Set ${totalQuestions} Questions`,
-        `${subjectUpper} Quiz ${year} Top ${totalQuestions} MCQ`
-    ];
-
-    const suffixes = [
-        `${dateTag} StudyGyaan`,
-        `With Answers ${dateTag} StudyGyaan`,
-        `Free Mock Test ${dateTag} StudyGyaan`,
-    ];
-
-    const hook = safeHooks[Math.floor(Math.random() * safeHooks.length)];
-    const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
-
-    let finalTitle = `${hook} | ${suffix}`;
-    if (finalTitle.length > 100) finalTitle = `${hook} | StudyGyaan ${year}`;
-    if (finalTitle.length > 100) finalTitle = finalTitle.substring(0, 97) + '...';
-
-    return finalTitle;
+    let t = pkg.youtube.title;
+    if (t.length <= 88) t = `${t} | ${dateTag}`;
+    if (t.length > 100) t = t.substring(0, 97) + '...';
+    return t;
 }
 
 function generateMockDescription(subject, totalQuestions, ytTitle, tags) {
-    const now = new Date();
-    const year = now.getFullYear();
-    const subjectUpper = subject.toUpperCase();
+    // 🔄 2026-12-02 — DYNAMIC SEO: description ki pehli line ab main
+    // keyword se shuru hoti hai (purani fixed exam-list — SSC CGL /
+    // RRB NTPC / Bank PO wali generic list — hata di gayi hai; woh har
+    // video me ek jesi aati thi chahe subject kuch bhi ho).
+    const content = { type: 'MOCK_TEST', title: '', subject: subject || '', totalQuestions };
+    const kw = seoMeta.extractKeywords(content);
+    const pkg = seoMeta.buildExtractivePackage(content, kw);
 
-    const topTagsStr = tags.slice(0, 15).join(' | ');
-    const hashtagStr = tags.slice(0, 8)
-        .map(t => '#' + t.replace(/[^a-zA-Z0-9]/g, ''))
-        .filter(h => h.length > 1)
-        .join(' ');
+    const topTagsStr = (tags || []).slice(0, 15).join(' | ');
 
-    return `${ytTitle}
-
-Free Online Mock Test aur Free PDF Download karein:
-Website: https://studygyaan.in
+    return `${pkg.youtube.description}
 
 Is Video mein kya hai:
-- ${subjectUpper} ke Top ${totalQuestions} Important Questions
+- ${subject} ke Top ${totalQuestions} Important Questions
 - Har Question par 5 Second Timer
 - Bilingual Hindi aur English Format
 - Sahi Jawab aur Explanation ke saath
-- Timer ke saath Practice karein
 
-Yeh Mock Test kiske liye hai:
-SSC CGL, CHSL, MTS, GD ${year}
-RRB NTPC, Group D, ALP ${year}
-Bank PO, Clerk, IBPS ${year}
-UP Police, Delhi Police ${year}
-UPSC, State PSC ${year}
-Sabhi Competitive Exams ${year}
-
-Daily Updates ke liye:
+Free Online Mock Test aur Free PDF:
 Website: https://studygyaan.in
-Free PDF aur Mock Test Available
 
 SUBSCRIBE karein aur Bell Icon dabaein!
 
-VIDEO CHAPTERS:
-00:00 - Introduction
-00:30 - Questions Start
-
 KEYWORDS: ${topTagsStr}
-
-${hashtagStr} #MockTest #StudyGyaan #${subjectUpper.replace(/\s+/g, '')} #ExamPrep #${year}
 
 DISCLAIMER: Yeh channel purely educational purposes ke liye hai.`;
 }

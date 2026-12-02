@@ -12,6 +12,7 @@ const ttsEngine = require('./tts_engine');
 const flags = require('./agents/growth/feature_flags');
 const motionEngine = require('./agents/growth/motion_engine');
 const { sanitizeYouTubeTags } = require('./agents/growth/platform_packaging');
+const { generateVideoSeo } = require('./agents/growth/seo_metadata');
 const aiVisualEngine = require('./agents/growth/ai_visual_engine');
 const { containsApplyLanguage } = require('./agents/growth/content_intent');
 require("dotenv").config();
@@ -144,6 +145,11 @@ async function uploadToFacebook(videoPath, description) {
 
 // =========================================================
 // 🧠 2. MEGA SEO ENGINE - ULTRA OPTIMIZED FOR BOTH TYPES
+// ⚠️ LEGACY (2026-12-02): ye function FIXED tag pools use karta hai,
+// isiliye Eric ki dynamic-SEO spec ke baad publish path se HATA diya
+// gaya hai — ab metadata agents/growth/seo_metadata.js se banta hai.
+// Function sirf isliye rakha hai ki kuch purane repo tests iske naam
+// ko source me dhoondhte hain; naya code ise call NA kare.
 // =========================================================
 function generateSEO(jobData, jobCat) {
 
@@ -304,6 +310,9 @@ function generateSEO(jobData, jobCat) {
 
 // =========================================================
 // 🎬 3. VIRAL TITLE GENERATOR - BOTH TYPES OPTIMIZED
+// ⚠️ LEGACY (2026-12-02): fixed template hooks — publish path se
+// hata diya gaya hai (dynamic title ab seo_metadata.js banata hai,
+// hamesha main keyword se shuru). Upar wali note dekho.
 // =========================================================
 function generateViralTitle(jobData, jobCat) {
     const currentYear = new Date().getFullYear();
@@ -1130,26 +1139,22 @@ const motionEngine = require('./agents/growth/motion_engine');
 
         renderCompleted = true;
 
-        // ✅ SEO Data Generate - BOTH TYPES के लिए full data
-        // 🧠 GROWTH ENGINE: use platform-specific packaging if available
-        let seoData, finalTitle;
-        if (growthEnabled && growthRec.platformPackage && growthRec.platformPackage.youtube) {
-            const ytPkg = growthRec.platformPackage.youtube;
-            finalTitle = ytPkg.title || generateViralTitle(jobData, jobCat);
-            seoData = {
-                tags: ytPkg.tags || [],
-                description: ytPkg.description || '',
-                postLink: `https://studygyaan.in/${jobData.type === 'JOB' ? 'job' : 'update'}/${jobData.slug || jobData.id}`,
-                telegramLink: process.env.TELEGRAM_CHANNEL_LINK || "https://t.me/studygyaan_official",
-                hashtags: (ytPkg.hashtags || []).map(h => '#' + h).join(' '),
-                typeIntro: '',
-                ctaLine: ytPkg.cta || ''
-            };
-            console.log(`🧠 SEO (growth): title="${finalTitle}", tags=${seoData.tags.length}`);
-        } else {
-            seoData    = generateSEO(jobData, jobCat);
-            finalTitle = generateViralTitle(jobData, jobCat);
-        }
+        // ✅ SEO Data — DYNAMIC (2026-12-02, Eric ki spec): har video ka
+        // metadata usi ke content se banta hai. AI (Gemini/Groq chain)
+        // pehle; fail ho to extractive fallback — dono hi haal me title
+        // main keyword se shuru, hashtags/tags sirf is video ke, aur
+        // YouTube/Facebook/Instagram ke alag-alag captions. Purane
+        // fixed-template wale generateSEO()/generateViralTitle() ab
+        // publish path par NAHI chalte (neeche sirf legacy ke roop me
+        // rakhe hain — kuch purane tests unke naam dhoondhte hain).
+        const dynSeo = await generateVideoSeo(jobData, {
+            jobCat,
+            hookText: (growthEnabled && growthRec.bestHook && growthRec.bestHook.hookText) || '',
+            log: console.log
+        });
+        const finalTitle = dynSeo.title;
+        const seoData = dynSeo.seoData;
+        console.log(`🧠 SEO (dynamic/${seoData.seoSource}): title="${finalTitle}", tags=${seoData.tags.length}, check=${seoData.seoCheck && seoData.seoCheck.ok ? 'PASS' : 'FAIL: ' + ((seoData.seoCheck || {}).issues || []).join(' ; ')}`);
 
         console.log(`\n📊 SEO REPORT:`);
         console.log(`   📌 Title       : ${finalTitle}`);
@@ -1286,7 +1291,7 @@ const motionEngine = require('./agents/growth/motion_engine');
             platformStatuses.facebook = 'skipped';
         } else {
             try {
-                await uploadToFacebook(videoPath, seoData.description);
+                await uploadToFacebook(videoPath, seoData.fbCaption || seoData.description);
                 platformStatuses.facebook = 'completed';
             } catch (fbErr) {
                 console.log('⚠️ Facebook upload failed:', fbErr.message);
@@ -1370,7 +1375,7 @@ const motionEngine = require('./agents/growth/motion_engine');
             platformStatuses.instagram = 'skipped';
         } else {
             try {
-                const igMediaId = await socialExtra.postToInstagram({ videoUrl: publicVideoUrl, caption: seoData.description });
+                const igMediaId = await socialExtra.postToInstagram({ videoUrl: publicVideoUrl, caption: seoData.igCaption || seoData.description });
                 platformStatuses.instagram = igMediaId ? 'completed' : 'skipped';
                 if (igMediaId) console.log(`✅ Instagram status recorded: ${igMediaId}`);
             } catch (igErr) {
@@ -1391,7 +1396,7 @@ const motionEngine = require('./agents/growth/motion_engine');
             platformStatuses.threads = 'skipped';
         } else {
             try {
-                const threadsId = await socialExtra.postToThreads({ videoUrl: publicVideoUrl, caption: seoData.description });
+                const threadsId = await socialExtra.postToThreads({ videoUrl: publicVideoUrl, caption: seoData.threadsCaption || seoData.description });
                 platformStatuses.threads = threadsId ? 'completed' : 'skipped';
                 if (threadsId) console.log(`✅ Threads status recorded: ${threadsId}`);
             } catch (thErr) {
