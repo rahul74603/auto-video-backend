@@ -22,6 +22,21 @@ const V = require('./video_state');
 const socialExtra = require('./social_extra');
 const seoMeta = require('./agents/growth/seo_metadata');
 
+// =========================================================
+// 📱 WHATSAPP CHANNEL PROMO (2026-12-02, Eric ka order)
+// Publish/upload ke time video description ke END me channel
+// join line — sirf ek baar (URL pehle se maujood ho to dobara
+// nahi judti). SEO metadata generation ko nahi chheda gaya hai —
+// ye sirf final description string par append hota hai.
+// =========================================================
+const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VbC4vo12ZjCuRpjPrt3b';
+const WHATSAPP_CHANNEL_LINE = `📱 Daily Job Alerts ke liye WhatsApp Channel join karo: ${WHATSAPP_CHANNEL_URL}`;
+function withWhatsAppChannelLine(text) {
+    const body = String(text || '');
+    if (body.includes(WHATSAPP_CHANNEL_URL)) return body;
+    return `${body}\n\n${WHATSAPP_CHANNEL_LINE}`;
+}
+
 // Video ki lambai (seconds) — ffmpeg ke -i output se (ffprobe binary
 // uplabdh nahi hota). Na mile to 0 (= pata nahi, normal flow chalega).
 function getVideoDurationSec(filePath) {
@@ -1073,7 +1088,9 @@ async function generateMockTestVideo(options = {}) {
 
         const seoTags = generateMockTestSEO(subject, title, totalQuestions);
         const ytTitle = generateMockTitle(subject, totalQuestions, title);
-        const seoDescription = generateMockDescription(subject, totalQuestions, ytTitle, seoTags);
+        // 📱 End me WhatsApp Channel join line (publish-time append, SEO untouched).
+        // Yahi seoDescription YouTube + Facebook (+ IG/Threads) sab jagah jati hai.
+        const seoDescription = withWhatsAppChannelLine(generateMockDescription(subject, totalQuestions, ytTitle, seoTags));
 
         console.log(`📢 Title: ${ytTitle}`);
         console.log(`📊 Tags: ${seoTags.length} generated`);
