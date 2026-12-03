@@ -10,6 +10,19 @@ const cheerio = require("cheerio");
 const Parser = require("rss-parser");
 
 // =========================================================
+// 📱 WHATSAPP CHANNEL PROMO (2026-12-02, Eric ka order)
+// Har outgoing Telegram message ke END me channel join line —
+// sirf ek baar (URL pehle se maujood ho to dobara nahi judti).
+// =========================================================
+const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VbC4vo12ZjCuRpjPrt3b';
+const WHATSAPP_CHANNEL_LINE = `📱 Daily Job Alerts ke liye WhatsApp Channel join karo: ${WHATSAPP_CHANNEL_URL}`;
+function withWhatsAppChannelLine(text) {
+    const body = String(text || '');
+    if (body.includes(WHATSAPP_CHANNEL_URL)) return body;
+    return `${body}\n\n${WHATSAPP_CHANNEL_LINE}`;
+}
+
+// =========================================================
 // 🔐 FIREBASE INIT
 // =========================================================
 if (!admin.apps.length) {
@@ -947,7 +960,7 @@ exports.onFastTrackApprovedSendTelegram = onDocumentWritten("fast_track/{docId}"
                 `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
                 {
                     chat_id:                  CHAT_ID,
-                    text:                     msg,
+                    text:                     withWhatsAppChannelLine(msg),
                     parse_mode:               'HTML',
                     disable_web_page_preview: false
                 }
