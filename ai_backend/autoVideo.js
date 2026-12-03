@@ -17,6 +17,21 @@ const aiVisualEngine = require('./agents/growth/ai_visual_engine');
 const { containsApplyLanguage } = require('./agents/growth/content_intent');
 require("dotenv").config();
 
+// =========================================================
+// 📱 WHATSAPP CHANNEL PROMO (2026-12-02, Eric ka order)
+// Publish/upload ke time YouTube description aur Facebook caption
+// ke END me channel join line — sirf ek baar (URL pehle se maujood
+// ho to dobara nahi judti). SEO metadata generation ko nahi chheda
+// gaya hai — ye sirf final string par append hota hai.
+// =========================================================
+const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VbC4vo12ZjCuRpjPrt3b';
+const WHATSAPP_CHANNEL_LINE = `📱 Daily Job Alerts ke liye WhatsApp Channel join karo: ${WHATSAPP_CHANNEL_URL}`;
+function withWhatsAppChannelLine(text) {
+    const body = String(text || '');
+    if (body.includes(WHATSAPP_CHANNEL_URL)) return body;
+    return `${body}\n\n${WHATSAPP_CHANNEL_LINE}`;
+}
+
 // ✅ Approved anchor files only — never pick up unrelated MP4s from the folder.
 const APPROVED_ANCHORS = [
     'male_anchor_1.mp4',
@@ -1164,9 +1179,11 @@ const motionEngine = require('./agents/growth/motion_engine');
         console.log(`   #️⃣  Hashtags    : ${seoData.hashtags.substring(0, 80)}...`);
 
         // ✅ Full YouTube Description - BOTH TYPES के लिए proper description
-        const youtubeDescription =
+        // 📱 End me WhatsApp Channel join line (publish-time append, SEO untouched)
+        const youtubeDescription = withWhatsAppChannelLine(
             `${seoData.description}\n\n` +
-            `⚡ Powered by StudyGyaan.in`;
+            `⚡ Powered by StudyGyaan.in`
+        );
 
         // A non-public upload means this is a controlled test run. Public
         // side-channels (Facebook, Telegram, the YouTube first comment) must be
@@ -1291,7 +1308,7 @@ const motionEngine = require('./agents/growth/motion_engine');
             platformStatuses.facebook = 'skipped';
         } else {
             try {
-                await uploadToFacebook(videoPath, seoData.fbCaption || seoData.description);
+                await uploadToFacebook(videoPath, withWhatsAppChannelLine(seoData.fbCaption || seoData.description));
                 platformStatuses.facebook = 'completed';
             } catch (fbErr) {
                 console.log('⚠️ Facebook upload failed:', fbErr.message);
