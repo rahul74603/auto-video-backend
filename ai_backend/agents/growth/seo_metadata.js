@@ -607,6 +607,18 @@ function verifyMetadata(pkg, kw, opts = {}) {
         issues.push('facebook caption main keyword se shuru nahi hoti');
     }
 
+    // Concrete-figure rule (title-lint se adapted, 2026-12-04): title me
+    // saal ke alawa koi ank (vacancy count / last date) na ho, lekin
+    // content me woh figure maujud ho — to title kamzor hai. Repair
+    // figure jod dega. Jahan fact hi nahi, wahan flag nahi lagta.
+    const factsFigure = kw.facts && (kw.facts.vacancies || kw.facts.lastDate);
+    if (factsFigure && pkg.youtube.title) {
+        const titleNoYear = String(pkg.youtube.title).split(String(kw.year)).join(' ');
+        if (!/\d/.test(titleNoYear)) {
+            issues.push('youtube title me concrete figure (vacancy/last date) nahi hai');
+        }
+    }
+
     const checkTags = (list, label, relevanceFn) => {
         const seen = new Set();
         for (const t of list || []) {
@@ -656,6 +668,18 @@ function repairPackage(pkg, content, kw) {
 
     out.youtube = out.youtube || {};
     if (!startsWithKeyword(out.youtube.title, kw)) out.youtube.title = base.youtube.title;
+    // Concrete figure repair: title me saal ke siva koi ank na ho aur
+    // facts me vacancy/last date ho, to figure ant me jodo (100-char cap
+    // ke andar); jagah na bache to extractive title lo (usme figure hota hai).
+    const factsFigure = kw.facts && (kw.facts.vacancies || kw.facts.lastDate);
+    if (factsFigure && out.youtube.title) {
+        const titleNoYear = String(out.youtube.title).split(String(kw.year)).join(' ');
+        if (!/\d/.test(titleNoYear)) {
+            const fig = kw.facts.vacancies ? `${kw.facts.vacancies} Posts` : `Last Date ${kw.facts.lastDate}`;
+            const withFig = `${out.youtube.title} | ${fig}`;
+            out.youtube.title = withFig.length <= 100 ? withFig : base.youtube.title;
+        }
+    }
     if (!startsWithKeyword(out.youtube.description, kw)) out.youtube.description = base.youtube.description;
     out.youtube.tags = sanitizeTags((out.youtube.tags || []).filter(t => tagRelevant(t, kw)));
     if (out.youtube.tags.length < 3) out.youtube.tags = base.youtube.tags;
@@ -711,6 +735,9 @@ function buildAiPrompt(content, kw) {
         '3. Teeno platforms ka text alag ho — copy-paste nahi. YouTube: lamba SEO description +',
         '   tags. Instagram: chhota caption + zyada hashtags. Facebook: madhyam caption + kam hashtags.',
         '4. Title interesting aur searchable ho, lekin main keyword se hi shuru ho.',
+        '5. CONTENT FACTS me vacancies ya lastDate di gayi ho, to YouTube title me unme se',
+        '   kam se kam ek concrete figure (vacancy count ya last date) lazmi shamil ho —',
+        '   sirf saal wala title kamzor mana jayega.',
         '',
         `MAIN KEYWORD: ${kw.mainKeyword}`,
         `RELATED KEYWORDS: ${kw.relatedKeywords.join(' | ')}`,
