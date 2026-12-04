@@ -31,16 +31,16 @@ test("docs without url filtered", async () => {
   assert.deepEqual(sources.map((s) => s.name), ["Good"]);
 });
 
-test("empty registry falls back to DEFAULT_SOURCES (7 legacy feeds)", async () => {
+test("empty registry falls back to DEFAULT_SOURCES (9 feeds)", async () => {
   const sources = await getEnabledSources(fakeDbWith([]));
-  assert.equal(sources.length, 7);
+  assert.equal(sources.length, 9);
   assert.equal(sources, DEFAULT_SOURCES);
 });
 
 test("db failure falls back, never throws", async () => {
   const badDb = { collection: () => { throw new Error("boom"); } };
   const sources = await getEnabledSources(badDb);
-  assert.equal(sources.length, 7);
+  assert.equal(sources.length, 9);
 });
 
 test("recordSourceCheck success + failure patches", async () => {
