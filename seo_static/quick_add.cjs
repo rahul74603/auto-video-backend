@@ -40,6 +40,7 @@ const TYPES = {
   blog:   { coll: "blogs",       collsKey: "blogs",       sitemap: "sitemap-blogs.xml",   meta: "seo-meta-pages.json",   urlBase: "/blog",        navKey: null,      navCap: 0,  rss: true },
   job:    { coll: "jobs",        collsKey: "jobs",        sitemap: "sitemap-jobs.xml",    meta: "seo-meta-jobs.json",    urlBase: "/job",         navKey: "jobs",    navCap: 20, rss: false },
   update: { coll: "fast_track",  collsKey: "fast_track",  sitemap: "sitemap-updates.xml", meta: "seo-meta-updates.json", urlBase: "/update",      navKey: "updates", navCap: 12, rss: false },
+  notice: { coll: "notices",     collsKey: "notices",     sitemap: "sitemap-notices.xml", meta: "seo-meta-pages.json",   urlBase: "/notice",      navKey: null,      navCap: 0,  rss: false },
   story:  { coll: "web_stories", collsKey: "web_stories", sitemap: "sitemap-stories.xml", meta: "seo-meta-stories.json", urlBase: "/web-stories", navKey: "stories", navCap: 12, rss: true },
   test:   { coll: "mock_tests",  collsKey: "mock_tests",  sitemap: "sitemap-tests.xml",   meta: "seo-meta-pages.json",   urlBase: "/test",        navKey: "tests",   navCap: 20, rss: false },
 };
@@ -343,7 +344,7 @@ async function main() {
   // 2. BUILD (singleton colls — wahi builders, wahi filters)
   const { buildAll } = require("./generate.cjs");
   const { buildMetaFiles } = require("./seo_meta.cjs");
-  const colls = { blogs: [], jobs: [], fast_track: [], mock_tests: [], web_stories: [], courses: [], study_materials: [], studyMaterials: [] };
+  const colls = { blogs: [], jobs: [], fast_track: [], notices: [], mock_tests: [], web_stories: [], courses: [], study_materials: [], studyMaterials: [] };
   colls[cfg.collsKey] = docs;
   const files = buildAll(colls, {});
   Object.assign(files, buildMetaFiles(colls, { ogMap: {} }));

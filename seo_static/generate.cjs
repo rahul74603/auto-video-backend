@@ -10,6 +10,7 @@
  *   sitemap-tests.xml
  *   sitemap-stories.xml    (with images)
  *   sitemap-updates.xml
+ *   sitemap-notices.xml    (official board notices: answer key / result / exam dates)
  *   sitemap-courses.xml
  *   sitemap-materials.xml
  *   sitemap-news.xml       (Google News - last 2 days)
@@ -74,6 +75,7 @@ function toDateObj(t) {
 const STATIC_PAGES = [
   { path: "", priority: "1.0", freq: "daily" },
   { path: "/govt-jobs", priority: "0.9", freq: "daily" },
+  { path: "/notice-board", priority: "0.9", freq: "daily" },
   { path: "/exam-calendar", priority: "0.9", freq: "daily" },
   { path: "/tools", priority: "0.8", freq: "weekly" },
   { path: "/blog", priority: "0.9", freq: "daily" },
@@ -150,6 +152,7 @@ async function fetchCollections() {
       mock_tests: mk(5),
       web_stories: mk(5, { coverImage: "https://cdn.example.com/cover.jpg" }),
       fast_track: mk(6),
+      notices: mk(3),
       courses: mk(4),
       study_materials: mk(4),
       studyMaterials: [],
@@ -195,6 +198,7 @@ async function fetchCollections() {
     mock_tests: await grab("mock_tests", 2000),
     web_stories: await grab("web_stories", 2000),
     fast_track: await grab("fast_track", 5000),
+    notices: await grab("notices", 5000),
     courses: await grab("courses", 5000),
     study_materials: await grab("study_materials", 5000),
     studyMaterials: await grab("studyMaterials", 5000),
@@ -252,6 +256,7 @@ function sitemapIndex() {
     `${WEBSITE_URL}/sitemap-tests.xml`,
     `${WEBSITE_URL}/sitemap-stories.xml`,
     `${WEBSITE_URL}/sitemap-updates.xml`,
+    `${WEBSITE_URL}/sitemap-notices.xml`,
     `${WEBSITE_URL}/sitemap-courses.xml`,
     `${WEBSITE_URL}/sitemap-materials.xml`,
     // NOTE: sitemap-news.xml index me NAHI — news URLs pehle se hi content
@@ -433,6 +438,19 @@ function buildAll(colls, ogMap = {}) {
   });
   updatesXml += `</urlset>`;
 
+  // --- notices (official board notices: answer key / result / exam dates) ---
+  let noticesXml = XML_HEAD + URLSET_OPEN;
+  (colls.notices || []).forEach(({ id, data }) => {
+    if (!isIndexableDocument(data) || !hasUsefulTitle(data)) return;
+    const slug = safeXml(data.slug || id);
+    const lastmod = getIsoDate(data.updatedAt || data.publishedAt || data.createdAt, now);
+    const e = urlEntry({ loc: `${WEBSITE_URL}/notice/${slug}`, lastmod, freq: "daily", priority: "0.8" });
+    noticesXml += e;
+    allXml += urlEntry({ loc: `${WEBSITE_URL}/notice/${slug}`, lastmod, freq: "weekly", priority: "0.7" });
+    push(`${WEBSITE_URL}/notice/${data.slug || id}`, lastmod);
+  });
+  noticesXml += `</urlset>`;
+
   // --- courses ---
   let coursesXml = XML_HEAD + URLSET_OPEN;
   colls.courses.forEach(({ id, data }) => {
@@ -497,6 +515,10 @@ function buildAll(colls, ogMap = {}) {
   // Fast track = result/admit card news
   colls.fast_track.slice(0, 50).forEach(({ id, data }) => {
     newsXml += newsEntry("update", data, id);
+  });
+  // Notices = exam news (answer key / result / exam dates — sabse time-sensitive!)
+  (colls.notices || []).slice(0, 50).forEach(({ id, data }) => {
+    newsXml += newsEntry("notice", data, id);
   });
   // Blogs
   colls.blogs.slice(0, 100).forEach(({ id, data }) => {
@@ -567,6 +589,7 @@ function buildAll(colls, ogMap = {}) {
     "sitemap-tests.xml": dedupeUrlset(testsXml),
     "sitemap-stories.xml": dedupeUrlset(storiesXml),
     "sitemap-updates.xml": dedupeUrlset(updatesXml),
+    "sitemap-notices.xml": dedupeUrlset(noticesXml),
     "sitemap-courses.xml": dedupeUrlset(coursesXml),
     "sitemap-materials.xml": dedupeUrlset(matsXml),
     "sitemap-news.xml": dedupeUrlset(newsXml),
