@@ -69,9 +69,10 @@ async function stubAiOk({ prompt }) {
     const related = (/RELATED KEYWORDS: (.+)/.exec(prompt)[1] || '')
         .split(' | ').map(s => s.trim()).filter(Boolean);
     const tags = [mk, ...related].map(s => s.toLowerCase());
+    const vac = (/"vacancies":"(\d+)"/.exec(prompt) || [])[1];
     return JSON.stringify({
         youtube: {
-            title: `${mk} | Poori Jankari Aur Direct Link`,
+            title: vac ? `${mk} | ${vac} Posts — Poori Jankari` : `${mk} | Poori Jankari Aur Direct Link`,
             description: `${mk} — is video me is update ki saari jankari di gayi hai.\n\n${mk} se jude har sawaal ka jawab video me milega.`,
             tags,
             hashtags: [mk, related[0], related[1]].filter(Boolean).map(compress)
@@ -203,6 +204,35 @@ test('(c) Final check: bad title + unrelated hashtag pakda jata hai, repair thee
 
     console.log('   pakde gaye issues:', check.issues.join(' ; '));
     console.log('   repaired title:', repaired.youtube.title);
+});
+
+// =========================================================
+test('(e) Concrete figure: figure-less title pakda jata hai, repair figure jodta hai', async () => {
+    const kw = seoMeta.extractKeywords(JOB);
+    const good = seoMeta.buildExtractivePackage(JOB, kw);
+    assert.ok(/\d/.test(good.youtube.title.split(String(kw.year)).join(' ')), 'extractive title me figure hai');
+
+    // AI-style title: keyword-first hai, saal bhi hai, lekin koi figure nahi
+    const noFig = JSON.parse(JSON.stringify(good));
+    noFig.youtube.title = `${kw.mainKeyword} | Poori Jankari Aur Direct Link`;
+    const check = seoMeta.verifyMetadata(noFig, kw);
+    assert.equal(check.ok, false, 'figure-less title par check fail hona chahiye');
+    assert.ok(check.issues.some(i => /concrete figure/.test(i)), 'figure wala issue: ' + check.issues.join(' ; '));
+
+    const repaired = seoMeta.repairPackage(noFig, JOB, kw);
+    const recheck = seoMeta.verifyMetadata(repaired, kw);
+    assert.equal(recheck.ok, true, 'repair ke baad check pass: ' + recheck.issues.join(' ; '));
+    assert.ok(repaired.youtube.title.startsWith(kw.mainKeyword), 'repaired title keyword-first');
+    assert.ok(repaired.youtube.title.includes('14582'), 'repaired title me vacancy figure');
+
+    // Jahan content me hi figure nahi (FAST_TRACK), wahan flag nahi lagna chahiye
+    const kwFt = seoMeta.extractKeywords(FAST_TRACK);
+    const ftPkg = seoMeta.buildExtractivePackage(FAST_TRACK, kwFt);
+    ftPkg.youtube.title = `${kwFt.mainKeyword} | Poori Jankari`;
+    const ftCheck = seoMeta.verifyMetadata(ftPkg, kwFt);
+    assert.equal(ftCheck.issues.some(i => /concrete figure/.test(i)), false, 'bina-fact wale item par figure flag nahi');
+
+    console.log('   repaired title (figure ke saath):', repaired.youtube.title);
 });
 
 // =========================================================
