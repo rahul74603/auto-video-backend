@@ -12,6 +12,7 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const { parsePublishedAt, isRecentPublication } = require("./source_freshness");
 const { isInterviewNotice } = require("./scraper_policy");
 const { researchMissingJobFields, parseFullYearDate } = require("./job_research_agent");
+const { splitScrapeChunks, missingJobFields, mergeMissingFields, rankPdfCandidates, buildJobKeywords, MAX_CONTENT_CHARS } = require("./scrape_chunks");
 const MAX_SCRAPE_AGE_DAYS = 10; // sirf pichhle 10 din ke jobs — isse purana kabhi nahi
 
 // =========================================================
@@ -328,7 +329,7 @@ async function triggerGitHubVideoAction(jobData) {
 // =========================================================
 // 🤖 AI JOB DATA EXTRACTOR
 // =========================================================
-async function extractJobDataWithAI(scrapedContent, jobLink) {
+async function extractJobDataFromChunk(scrapedContent, jobLink) {
     // 🔀 Provider chain (ai_provider.js): Gemini/Groq baari-baari
     // primary — dono ka quota banta hai, ek fail to dusra sambhale.
     // Switch: scraper_flags.groqChain; OFF par sirf Gemini (same purana).
@@ -414,6 +415,34 @@ Return ONLY this JSON (no markdown):
 }
 
 // =========================================================
+// 🔁 CHUNKED EXTRACTION (Eric ka niyam, 2026-12-04)
+// Pehle scraped text 15,000 chars par KAT jata tha — fee/dates wale
+// hisse aksar uske baad hote the, isliye form ke box khaali rehte the.
+// Ab: pehla chunk → jo fields khaali rahe, woh agle chunk se bharo →
+// jab tak sab bhar na jayein ya chunks khatam na ho jayein (max 4).
+// Bhara hua field kabhi overwrite nahi hota (mergeMissingFields).
+// =========================================================
+async function extractJobDataWithAI(scrapedContent, jobLink) {
+    const chunks = splitScrapeChunks(scrapedContent);
+    let data = await extractJobDataFromChunk(chunks[0], jobLink);
+    for (let i = 1; i < chunks.length; i++) {
+        const missing = missingJobFields(data);
+        if (!missing.length) break;
+        console.log(`   🔁 Chunk ${i + 1}/${chunks.length} — khaali fields: ${missing.join(', ')}`);
+        try {
+            const more = await extractJobDataFromChunk(chunks[i], jobLink);
+            const beforeCount = missingJobFields(data).length;
+            data = mergeMissingFields(data, more);
+            console.log(`   🔁 Chunk ${i + 1} se ${beforeCount - missingJobFields(data).length} field bhare`);
+        } catch (e) {
+            console.warn(`   ⚠️ Chunk ${i + 1} extraction fail (chunk 1 ke data se aage badhenge): ${String(e.message || e).slice(0, 120)}`);
+            break;
+        }
+    }
+    return data;
+}
+
+// =========================================================
 // ✍️ FULL ARTICLE GENERATOR (scraper ke saath hi — alag step nahi)
 // Draft me hi poora SEO article (articleHtml) bhar deta hai taaki admin
 // ko Review Draft me sab READYMADE mile — bas check karke publish.
@@ -467,9 +496,9 @@ ${String(scrapedContent).slice(0, 15000)}
   12. <h2>महत्वपूर्ण लिंक (Important Links)</h2> + <table> (Apply Online / Notification PDF / Official Website — sirf diye hue official links, <a href> ke saath)
   13. <h2>अक्सर पूछे जाने वाले प्रश्न (FAQs)</h2> + 5-7 <h3>Question</h3><p>Answer</p> pairs (source-grounded answers)
   14. Chhota useful conclusion <p> (official notification check karke deadline se pehle apply karne ki salah)
-- Target: 1500-2200 meaningful words. Agar source me kam jankari hai to chhota likho — filler add MAT karo.`;
+- Target: 1500-2500 meaningful words. Agar source me kam jankari hai to chhota likho — filler add MAT karo.`;
 
-    let html = await generateText({ prompt, jsonMode: false, maxTokens: 8000 });
+    let html = await generateText({ prompt, jsonMode: false, maxTokens: 12000 });
     html = html
         .replace(/```html/gi, '')
         .replace(/```/g, '')
@@ -482,6 +511,52 @@ ${String(scrapedContent).slice(0, 15000)}
 // =========================================================
 // 🌐 WEB SCRAPER (429 rate-limit pe smart retry + polite delay)
 // =========================================================
+// pdf-parse lazy-load (source_fetcher.js wala hi pattern) — library na
+// mile to scraper kabhi fail nahi hota, sirf PDF wala hissa skip hota hai.
+let _pdfParseLib;
+function getPdfParseLib() {
+    if (_pdfParseLib === undefined) {
+        try { _pdfParseLib = require("pdf-parse"); } catch { _pdfParseLib = null; }
+    }
+    return _pdfParseLib;
+}
+
+// Official PDF ka text nikalo. Khaali string = PDF nahi mila / scanned
+// hai / padha nahi gaya — caller page text se aage badhta hai.
+async function fetchPdfText(url) {
+    const lib = getPdfParseLib();
+    if (!lib || !lib.PDFParse) {
+        console.log('   📄 pdf-parse library nahi mili — PDF skip');
+        return '';
+    }
+    const { data } = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 25000,
+        maxContentLength: 20 * 1024 * 1024,
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+    });
+    const buffer = Buffer.from(data);
+    if (buffer.length < 5 || buffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
+        console.log('   📄 Link se asal PDF nahi mila (HTML/redirect aaya) — skip');
+        return '';
+    }
+    const pdf = new lib.PDFParse({ data: buffer });
+    try {
+        const result = await pdf.getText();
+        const text = String(result.text || '').replace(/\s+/g, ' ').trim();
+        if (text.length < 200) {
+            // Scanned image PDF — text layer hi nahi hai; bina OCR ke koi
+            // free tool use padh nahi sakta. Page text se kaam chalega.
+            console.log(`   📄 PDF scanned lagta hai (sirf ${text.length} chars mile) — page text use hoga`);
+            return '';
+        }
+        console.log(`   📄 Official PDF padha: ${text.length} chars`);
+        return text;
+    } finally {
+        if (typeof pdf.destroy === 'function') await pdf.destroy().catch(() => {});
+    }
+}
+
 async function scrapeJobPage(url) {
     const RETRY_WAITS = [15000, 35000, 60000]; // 429/5xx pe: 15s → 35s → 60s
     let lastErr;
@@ -512,6 +587,16 @@ async function scrapeJobPageOnce(url) {
     const $ = cheerio.load(html);
     $('script, style, nav, footer, header, .sidebar, #sidebar').remove();
 
+    // 📄 Official PDF ke links PEHLE utha lo — neeche wala replaceWith
+    // hrefs ko text me badal dega, uske baad PDF dhoondhna mushkil hoga.
+    const pdfLinks = [];
+    $('a[href]').each((i, el) => {
+        const href = $(el).attr('href');
+        if (href && /^https?:\/\//i.test(href) && /\.pdf($|[?#])/i.test(href)) {
+            pdfLinks.push({ url: href, text: $(el).text().trim() });
+        }
+    });
+
     $("table a, .post-body a, article a").each((i, el) => {
         const text = $(el).text().trim();
         const href = $(el).attr("href");
@@ -532,7 +617,26 @@ async function scrapeJobPageOnce(url) {
         .replace(/\s\s+/g, ' ')
         .trim();
 
-    return `TABLES:\n${tableContent}\n\nCONTENT:\n${mainBody}`.substring(0, 15000);
+    // 📄 Official notification PDF — mile to uska text bhi jodo (facts ka
+    // sabse pakka source; aggregator page par kai baar fee/dates sirf PDF
+    // me hote hain). PDF fail/scanned ho to SIRF log — job kabhi nahi
+    // rukta, page text se kaam chalega.
+    let pdfSection = "";
+    for (const pdfUrl of rankPdfCandidates(pdfLinks, 2)) {
+        try {
+            const pdfText = await fetchPdfText(pdfUrl);
+            if (pdfText) {
+                pdfSection = `\n\n--- OFFICIAL PDF (${pdfUrl}) ---\n${pdfText}`;
+                break;
+            }
+        } catch (e) {
+            console.log(`   📄 PDF skip (${pdfUrl.slice(0, 80)}): ${String(e.message || e).slice(0, 120)}`);
+        }
+    }
+
+    // ✂️ Pehle yahan 15,000 chars par CUT lagta tha — ab poora text jata
+    // hai (60,000 ceiling), extraction use 15,000 ke chunks me padhegi.
+    return `TABLES:\n${tableContent}${pdfSection}\n\nCONTENT:\n${mainBody}`.substring(0, MAX_CONTENT_CHARS);
 }
 
 // =========================================================
@@ -848,12 +952,17 @@ async function scrapeGovtJobsLogic(maxJobs = 5) {
                 }
             }
 
+            // 🏷️ Keywords/tags — verified facts se, bina AI ke (2026-12-04)
+            const seoKeys = buildJobKeywords(verifiedJobData, finalTitle);
+
             const draftPayload = {
                 title:            finalTitle,
                 slug:             finalSlug,
                 type:             "JOB",
                 status:           "pending",
                 metaDescription:  jobData.metaDescription  || '',
+                keywords:         seoKeys.keywords,
+                tags:             seoKeys.tags,
                 description:      String(jobData.description || '').trim() || buildJobDescription(finalTitle, verifiedJobData),
                 articleHtml:      articleHtml              || '',
                 category:         jobData.category         || 'other',

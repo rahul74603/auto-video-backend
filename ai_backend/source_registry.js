@@ -22,6 +22,11 @@ const DEFAULT_SOURCES = [
   { name: "RojgarResult", url: "https://rojgarresult.com/feed/", tier: 2, kind: "rss" },
   { name: "GovtJobsBlog", url: "https://www.govtjobsblog.in/feed/", tier: 2, kind: "rss" },
   { name: "SarkariNaukriD", url: "https://www.sarkarinaukridaily.in/feed/", tier: 2, kind: "rss" },
+  // ➕ 2026-12-04 (Eric ka order — sources badhao, free limit ke andar):
+  // teeno feeds usi din LIVE-verify (HTTP 200 + valid RSS + taaza items).
+  { name: "SarkariResult", url: "https://www.sarkariresult.com/feed/", tier: 2, kind: "rss" },
+  { name: "RecruitmentResult", url: "https://www.recruitmentresult.com/feed/", tier: 2, kind: "rss" },
+  { name: "GovtExamUpdate", url: "https://www.govtexamupdate.com/feed/", tier: 2, kind: "rss" },
 ];
 
 /** Enabled sources: registry first, warna legacy fallback. Kabhi throw nahi. */
