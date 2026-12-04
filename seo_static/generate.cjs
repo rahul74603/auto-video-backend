@@ -77,6 +77,10 @@ const STATIC_PAGES = [
   { path: "/govt-jobs", priority: "0.9", freq: "daily" },
   { path: "/notice-board", priority: "0.9", freq: "daily" },
   { path: "/exam-calendar", priority: "0.9", freq: "daily" },
+  { path: "/results", priority: "0.9", freq: "daily" },
+  { path: "/answer-key", priority: "0.9", freq: "daily" },
+  { path: "/syllabus", priority: "0.9", freq: "daily" },
+  { path: "/admit-card", priority: "0.9", freq: "daily" },
   { path: "/tools", priority: "0.8", freq: "weekly" },
   { path: "/blog", priority: "0.9", freq: "daily" },
   { path: "/test", priority: "0.9", freq: "daily" },
@@ -88,6 +92,12 @@ const STATIC_PAGES = [
   { path: "/contact-us", priority: "0.6", freq: "monthly" },
   { path: "/privacy-policy", priority: "0.5", freq: "monthly" },
   { path: "/terms-conditions", priority: "0.5", freq: "monthly" },
+  { path: "/courses", priority: "0.8", freq: "weekly" },
+  { path: "/job/archive", priority: "0.7", freq: "weekly" },
+  { path: "/blog/archive", priority: "0.7", freq: "weekly" },
+  { path: "/test/archive", priority: "0.7", freq: "weekly" },
+  { path: "/web-stories/archive", priority: "0.7", freq: "weekly" },
+  { path: "/material/archive", priority: "0.7", freq: "weekly" },
 ];
 
 function isIndexableDocument(data = {}) {
@@ -422,13 +432,12 @@ function buildAll(colls, ogMap = {}) {
   let updatesXml = XML_HEAD + URLSET_OPEN;
   colls.fast_track.forEach(({ id, data }) => {
     if (!isIndexableDocument(data) || !hasUsefulTitle(data)) return;
-    // 🪶 THIN-UPDATE GUARD (2026-11-20): articleHtml nahi aur description bhi
-    // 300 chars se kam = bot ke liye asal content hi nahi. Aise updates sitemap
-    // se bahar — page users ke liye live rahega, sirf Google ko "index karo"
-    // wala ishara band hoga (census: 565/838 published updates is dayre me).
-    const artLen = String(data.articleHtml || "").trim().length;
-    const descLen = String(data.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().length;
-    if (artLen === 0 && descLen < 300) return;
+    // 📋 THIN-UPDATE GUARD HATAYA GAYA (2026-12-05): 2026-11-20 wala guard
+    // (articleHtml khaali + description <300 chars → sitemap se bahar) asal
+    // published updates ko bhi rok raha tha — Semrush audit (4 Dec 2026) me
+    // 566 published /update/ pages sitemap se gayab mile. Ab har published
+    // update sitemap me jayega; quality ka faisla page/indexing par hoga,
+    // sitemap exclusion par nahi.
     const slug = safeXml(data.slug || id);
     const lastmod = getIsoDate(data.updatedAt || data.publishedAt || data.createdAt, now);
     const e = urlEntry({ loc: `${WEBSITE_URL}/update/${slug}`, lastmod, freq: "daily", priority: "0.8" });
