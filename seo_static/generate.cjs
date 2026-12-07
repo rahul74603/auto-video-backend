@@ -365,7 +365,11 @@ function buildAll(colls, ogMap = {}) {
   // --- jobs ---
   let jobsXml = XML_HEAD + URLSET_OPEN_IMG;
   let expiredJobsCount = 0;
-  // 🗓️ Expired jobs: sitemap me priority 0.4 + monthly (fresh jobs pe crawl budget)
+  // 🗓️ Expired jobs (lastDate beet chuki): 2026-12-07 se sitemap se PURI TARAH
+  // BAHAR (pehle sirf priority 0.4 demote hote the). Expired job pages
+  // crawled-not-indexed ka sabse bada hissa the — crawl budget fresh jobs par
+  // lage. Page khud live rehta hai (/job/archive se linked), sirf sitemap
+  // submission band hai.
   let parseLastDateFn = null;
   try { parseLastDateFn = require("./seo_meta.cjs").parseLastDate; } catch { /* optional */ }
   colls.jobs.forEach(({ id, data }) => {
@@ -380,11 +384,12 @@ function buildAll(colls, ogMap = {}) {
       expired = Boolean(vt && Date.parse(`${vt}T23:59:59+05:30`) < Date.now());
       if (expired) expiredJobsCount++;
     }
+    if (expired) return; // ⛔ expired job sitemap me nahi jayega (2026-12-07)
     const e = urlEntry({
       loc: `${WEBSITE_URL}/job/${slug}`,
       lastmod,
-      freq: expired ? "monthly" : "daily",
-      priority: expired ? "0.4" : "1.0",
+      freq: "daily",
+      priority: "1.0",
       image: img,
       imageTitle: safeXml(data.title || "StudyGyaan Job Update"),
     });
@@ -393,7 +398,7 @@ function buildAll(colls, ogMap = {}) {
     push(`${WEBSITE_URL}/job/${data.slug || id}`, lastmod);
   });
   jobsXml += `</urlset>`;
-  if (expiredJobsCount) console.log(`   🗓️ Expired jobs (low priority in sitemap): ${expiredJobsCount}`);
+  if (expiredJobsCount) console.log(`   🗓️ Expired jobs (sitemap se bahar): ${expiredJobsCount}`);
 
   // --- tests ---
   let testsXml = XML_HEAD + URLSET_OPEN;
@@ -428,10 +433,26 @@ function buildAll(colls, ogMap = {}) {
   });
   storiesXml += `</urlset>`;
 
+  // 🗓️ Stale-update check (2026-12-07): fast_track docs me koi deadline/expiry
+  // field NAHI hai (updateDate sirf posting ka mahina/saal hai) — slug ka
+  // aakhri month-token (-sept-2026 type) hi us update ka event month hai.
+  // Event month khatm hue 60+ din ho gaye hon to update STALE hai → sitemap
+  // se bahar. (Firestore scan 7 Dec 2026: 913 published updates me 471 stale.)
+  const MONTH_IDX = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
+  const isStaleUpdateSlug = (slug) => {
+    const ms = [...String(slug || "").matchAll(/-(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)-(\d{4})/gi)];
+    if (!ms.length) return false;
+    const m = ms[ms.length - 1];
+    const endOfMonth = Date.UTC(+m[2], MONTH_IDX[m[1].toLowerCase()] + 1, 0, 23, 59, 59);
+    return endOfMonth < Date.now() - 60 * 24 * 3600 * 1000;
+  };
+  let staleUpdatesCount = 0;
+
   // --- fast_track updates ---
   let updatesXml = XML_HEAD + URLSET_OPEN;
   colls.fast_track.forEach(({ id, data }) => {
     if (!isIndexableDocument(data) || !hasUsefulTitle(data)) return;
+    if (isStaleUpdateSlug(data.slug || id)) { staleUpdatesCount++; return; } // ⛔ stale update sitemap se bahar (2026-12-07)
     // 📋 THIN-UPDATE GUARD HATAYA GAYA (2026-12-05): 2026-11-20 wala guard
     // (articleHtml khaali + description <300 chars → sitemap se bahar) asal
     // published updates ko bhi rok raha tha — Semrush audit (4 Dec 2026) me
@@ -446,6 +467,7 @@ function buildAll(colls, ogMap = {}) {
     push(`${WEBSITE_URL}/update/${data.slug || id}`, lastmod);
   });
   updatesXml += `</urlset>`;
+  if (staleUpdatesCount) console.log(`   🗓️ Stale updates (sitemap se bahar): ${staleUpdatesCount}`);
 
   // --- notices (official board notices: answer key / result / exam dates) ---
   let noticesXml = XML_HEAD + URLSET_OPEN;
@@ -516,13 +538,18 @@ function buildAll(colls, ogMap = {}) {
     return x;
   };
 
-  // Jobs = bharti news (sabse important!)
+  // Jobs = bharti news (sabse important!) — expired jobs news me bhi nahi
   colls.jobs.slice(0, 50).forEach(({ id, data }) => {
     if ((data.type || "").toUpperCase() === "COURSE") return;
+    if (parseLastDateFn) {
+      const vt = parseLastDateFn(data.lastDate);
+      if (vt && Date.parse(`${vt}T23:59:59+05:30`) < Date.now()) return;
+    }
     newsXml += newsEntry("job", data, id);
   });
-  // Fast track = result/admit card news
+  // Fast track = result/admit card news — stale (purane event month) wale nahi
   colls.fast_track.slice(0, 50).forEach(({ id, data }) => {
+    if (isStaleUpdateSlug(data.slug || id)) return;
     newsXml += newsEntry("update", data, id);
   });
   // Notices = exam news (answer key / result / exam dates — sabse time-sensitive!)

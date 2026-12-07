@@ -120,6 +120,7 @@ $detailAlias = [
     'ebook'           => 'pages',
     'pdf'             => 'pages',
     'material'        => 'pages',
+    'notice'          => 'pages',
     'web-stories'     => 'stories',
 ];
 
@@ -289,7 +290,7 @@ $spaRoutes = [
     'privacy-policy', 'terms-conditions', 'refund-cancellation-policy',
     'shipping-policy', 'contact-us', 'about-us', 'disclaimer',
     'secret-admin', 'write-blog-secret', 'admin-stories-secret',
-    'tools', 'courses',
+    'tools', 'courses', 'notice-board',
 ];
 $isKnownSpaRoute = !$isDetail && in_array($first, $spaRoutes, true);
 $isHubPath = $isDetail && $first === 'jobs' && !$forceUnknownPath;

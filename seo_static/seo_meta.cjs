@@ -443,6 +443,48 @@ function buildMetaFiles(colls, opts = {}) {
     } catch (e) { console.error("⚠️ seo_meta fast_track doc skip:", id, "-", e.message); }
   });
 
+  // ===== NOTICES: full content + NewsArticle schema (2026-12-07) =====
+  // Notice Board 4 Dec 2026 ko live hua, lekin bot-meta me notices kabhi
+  // jude hi nahi — /notice/* par bots ko meta.php se 404 milta tha (na
+  // pages JSON me entry, na meta.php ke detailAlias me 'notice'). Ab
+  // updates ki tarah poori entry banegi.
+  (colls.notices || []).forEach(({ id, data }) => {
+    try { // per-doc guard
+    if (!isIndexableDocument(data) || !hasUsefulTitle(data)) return;
+    const slug = cleanSlug(data.slug, id);
+    const path = `/notice/${slug}`;
+    const title = data.title;
+    const body = data.articleHtml || data.description || "";
+    const desc = truncate(data.metaDescription || stripHtml(body), 160);
+    const img = data.imageUrl || DEFAULT_IMG;
+    const posted = toIso(data.publishedAt || data.createdAt) || new Date().toISOString();
+    const modified = toIso(data.updatedAt) || posted;
+    const article = {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: truncate(stripHtml(data.title), 110),
+      image: [img],
+      datePublished: posted,
+      dateModified: modified,
+      author: { "@type": "Organization", name: ORG_NAME, url: SITE },
+      publisher: {
+        "@type": "Organization",
+        name: ORG_NAME,
+        logo: { "@type": "ImageObject", url: LOGO },
+      },
+      mainEntityOfPage: `${SITE}${path}`,
+    };
+    pages[path] = {
+      t: truncate(title, 70),
+      d: desc,
+      img,
+      type: "article",
+      content: body + relatedHtml(slug, String(data.board || data.category || "").toLowerCase()),
+      ld: [article],
+    };
+    } catch (e) { console.error("⚠️ seo_meta notices doc skip:", id, "-", e.message); }
+  });
+
   // ===== BAAKI PAGES: preview meta + UNIQUE BODY (GSC canonical fix, 13 Nov 2026) =====
   // Pehle addPage sirf title/desc deta tha, content bilkul nahi — isliye /material,
   // /test, /course ke bot-page byte-identical shell the (13 Nov live check: do alag
@@ -845,6 +887,12 @@ function buildMetaFiles(colls, opts = {}) {
     t: "StudyGyaan - Free Study Material, Govt Jobs & Mock Tests",
     d: "StudyGyaan par payein Latest Sarkari Naukri, Free PDF Notes, Online Mock Tests, Admit Card, Result aur Premium Study Material. SSC, Railway, Bank, Police Exam ki best taiyari.",
     content: `<h2>Latest Govt Jobs</h2><ul>${jobLinks(15)}</ul><h2>Fast Track Updates</h2><ul>${collectionLinks(colls.fast_track || [], "/update", 10)}</ul><p><a href="${SITE}/govt-jobs">सभी Latest Govt Jobs</a> | <a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/blog">Blog</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/update/archive">All Updates</a></p>`,
+  });
+
+  addListing("/notice-board", {
+    t: `Notice Board ${YEAR_NOW} - Answer Key, Result, Exam Date Notices | StudyGyaan`,
+    d: "SSC, UPSC, IBPS aur dusre boards ke official notices — Answer Key, Result, Admit Card, Corrigendum aur Exam Date ki taaza jankari ek jagah.",
+    content: `<h2>Latest Official Notices</h2><ul>${collectionLinks(colls.notices || [], "/notice", 20)}</ul><p><a href="${SITE}/results">Results</a> | <a href="${SITE}/answer-key">Answer Keys</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>`,
   });
 
   addListing("/govt-jobs", {
