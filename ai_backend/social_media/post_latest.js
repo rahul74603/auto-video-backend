@@ -136,11 +136,29 @@ async function main() {
   });
   console.log("📊 post_latest result:", JSON.stringify(result, null, 2));
 
+  // Asal Facebook result record karo. Pehle ye bina check kiye "posted"
+  // likh deta tha — Facebook fail ho jaye tab bhi. Ab lastPostedId sirf
+  // tab set hoga jab Facebook post asal me gaya ho; fail ho to agli run
+  // dobara try karegi aur wajah status doc me dikhegi.
+  const fbOk = (result.succeeded || []).find((r) => r.platform === "Facebook");
+  const fbFail = (result.failed || []).find((r) => r.platform === "Facebook");
+  const statusUpdate = {
+    title: String(newest.data.title || "").slice(0, 200),
+    lastAttemptAt: new Date().toISOString(),
+    lastAttemptId: dedupeKey,
+    facebookSent: Boolean(fbOk),
+    facebookPostId: fbOk ? fbOk.id || null : null,
+    facebookError: fbFail ? String(fbFail.reason || "unknown").slice(0, 300) : null,
+    platformSummary: result.summary || null,
+  };
+  if (fbOk) {
+    statusUpdate.lastPostedId = dedupeKey;
+    statusUpdate.postedAt = new Date().toISOString();
+  } else {
+    console.warn("⚠️ post_latest: Facebook post NAHI gaya — lastPostedId set nahi kiya, agli run retry karegi.");
+  }
   try {
-    await db.doc(STATUS_DOC).set(
-      { lastPostedId: dedupeKey, postedAt: new Date().toISOString(), title: String(newest.data.title || "").slice(0, 200) },
-      { merge: true }
-    );
+    await db.doc(STATUS_DOC).set(statusUpdate, { merge: true });
   } catch (e) {
     console.warn("post_latest: status-write fail:", e.message);
   }
