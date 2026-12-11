@@ -201,6 +201,46 @@ async function postToInstagram({ videoUrl, caption }) {
 }
 
 // =========================================================
+// 📸 INSTAGRAM STORY — wahi video Story me bhi (Eric, 2026-12-11:
+// "jitna ho sake itna failao video"). Reel se alag container banta hai;
+// fail ho to Reel/Threads par koi asar nahi (caller try/catch me rakhta hai).
+// =========================================================
+async function postInstagramStory({ videoUrl }) {
+    const IG_USER_ID = process.env.IG_USER_ID;
+    const FB_PAGE_TOKEN = process.env.FB_PAGE_TOKEN;
+    if (!IG_USER_ID || !FB_PAGE_TOKEN) {
+        console.log('⚠️ IG_USER_ID / FB_PAGE_TOKEN नहीं मिला — Instagram Story skip।');
+        return null;
+    }
+    if (!videoUrl) {
+        console.log('⚠️ Public video URL नहीं है — Instagram Story skip।');
+        return null;
+    }
+
+    console.log('📸 Instagram Story post शुरू...');
+    const createRes = await axios.post(`${FB_GRAPH}/${IG_USER_ID}/media`, {
+        media_type: 'STORIES',
+        video_url: videoUrl,
+        access_token: FB_PAGE_TOKEN
+    });
+    const containerId = createRes.data.id;
+
+    await pollContainer(
+        `${FB_GRAPH}/${containerId}`,
+        { fields: 'status_code', access_token: FB_PAGE_TOKEN },
+        'Instagram Story',
+        POLL_TIMEOUT_IG_MS
+    );
+
+    const pubRes = await axios.post(`${FB_GRAPH}/${IG_USER_ID}/media_publish`, {
+        creation_id: containerId,
+        access_token: FB_PAGE_TOKEN
+    });
+    console.log('✅ Instagram Story Live! ID: ' + pubRes.data.id);
+    return pubRes.data.id;
+}
+
+// =========================================================
 // 🧵 THREADS VIDEO — apna token (THREADS_USER_ID + THREADS_ACCESS_TOKEN)
 // =========================================================
 async function postToThreads({ videoUrl, caption, durationSec = 0, watchUrl = '' }) {
@@ -276,6 +316,7 @@ module.exports = {
     getPublicVideoUrl,
     cleanupTempVideoAsset,
     postToInstagram,
+    postInstagramStory,
     postToThreads,
     trimCaptionLines
 };

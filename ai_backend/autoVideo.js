@@ -7,6 +7,7 @@ const { google } = require('googleapis');
 const admin = require("firebase-admin");
 const FormData = require('form-data');
 const V = require('./video_state');
+const { publishFacebookAll, facebookStatusFields } = require('./facebook_publish');
 const socialExtra = require('./social_extra');
 const ttsEngine = require('./tts_engine');
 const flags = require('./agents/growth/feature_flags');
@@ -85,77 +86,19 @@ async function getYouTubeClient() {
 }
 
 // =========================================================
-// 📱 FACEBOOK UPLOAD ENGINE
+// 📱 FACEBOOK UPLOAD ENGINE — Reel + Story + Post (teeno)
+// Asal publish logic facebook_publish.js me hai; ye wrapper sirf
+// purana naam/signature rakhta hai. Return: { reel, story, post }
+// jisme har ek { id } ya { error } hai — kabhi jhoothi success nahi.
 // =========================================================
-async function uploadToFacebook(videoPath, description) {
-    const FB_PAGE_ID    = process.env.FB_PAGE_ID;
-    const FB_PAGE_TOKEN = process.env.FB_PAGE_TOKEN;
-
-    if (!FB_PAGE_ID || !FB_PAGE_TOKEN) {
-        console.log('⚠️ FB credentials नहीं मिले, Facebook skip किया।');
-        return null;
-    }
-
-    console.log('📱 Facebook Reels पर अपलोड शुरू...');
-
-    try {
-        const initRes = await axios.post(
-            `https://graph.facebook.com/v25.0/${FB_PAGE_ID}/video_reels`,
-            {
-                upload_phase: 'start',
-                access_token: FB_PAGE_TOKEN
-            }
-        );
-
-        const fbVideoId = initRes.data.video_id;
-        const uploadUrl = initRes.data.upload_url;
-
-        const videoBuffer = fs.readFileSync(videoPath);
-        await axios.post(uploadUrl, videoBuffer, {
-            headers: {
-                'Authorization': `OAuth ${FB_PAGE_TOKEN}`,
-                'Content-Type':  'application/octet-stream',
-                'offset':        '0',
-                'file_size':     videoBuffer.length.toString()
-            }
-        });
-
-        await axios.post(
-            `https://graph.facebook.com/v25.0/${FB_PAGE_ID}/video_reels`,
-            {
-                upload_phase: 'finish',
-                video_id:     fbVideoId,
-                access_token: FB_PAGE_TOKEN,
-                video_state:  'PUBLISHED',
-                description:  description
-            }
-        );
-
-        console.log('✅ Facebook Reel Live! ID: ' + fbVideoId);
-        return fbVideoId;
-
-    } catch (reelErr) {
-        console.log('⚠️ Reels API failed, normal video try कर रहे हैं...');
-        console.log('Reel Error:', reelErr.response?.data || reelErr.message);
-
-        try {
-            const formData = new FormData();
-            formData.append('access_token', FB_PAGE_TOKEN);
-            formData.append('source', fs.createReadStream(videoPath));
-            formData.append('description', description);
-
-            const fbRes = await axios.post(
-                `https://graph.facebook.com/v25.0/${FB_PAGE_ID}/videos`,
-                formData,
-                { headers: formData.getHeaders() }
-            );
-            console.log('✅ Facebook Video Live! ID: ' + fbRes.data.id);
-            return fbRes.data.id;
-        } catch (fbErr) {
-            console.error('❌ Facebook upload failed:', fbErr.response?.data || fbErr.message);
-            return null;
-        }
-    }
+async function uploadToFacebook(videoPath, description, options = {}) {
+    console.log('📱 Facebook par Reel + Story + Post bhej rahe hain...');
+    return publishFacebookAll({
+        videoPath,
+        description,
+        link: options.link,
+        message: options.message,
+    });
 }
 
 // =========================================================
@@ -1308,8 +1251,16 @@ const motionEngine = require('./agents/growth/motion_engine');
             platformStatuses.facebook = 'skipped';
         } else {
             try {
-                await uploadToFacebook(videoPath, withWhatsAppChannelLine(seoData.fbCaption || seoData.description));
-                platformStatuses.facebook = 'completed';
+                const fbResult = await uploadToFacebook(
+                    videoPath,
+                    withWhatsAppChannelLine(seoData.fbCaption || seoData.description),
+                    { link: seoData.postLink }
+                );
+                Object.assign(platformStatuses, facebookStatusFields(fbResult));
+                console.log(`📱 Facebook result: ${platformStatuses.facebook} ` +
+                    `(reel=${platformStatuses.facebookReelId || 'FAIL'}, ` +
+                    `story=${platformStatuses.facebookStoryId || 'FAIL'}, ` +
+                    `post=${platformStatuses.facebookPostId || 'FAIL'})`);
             } catch (fbErr) {
                 console.log('⚠️ Facebook upload failed:', fbErr.message);
                 platformStatuses.facebook = 'failed';
@@ -1399,6 +1350,22 @@ const motionEngine = require('./agents/growth/motion_engine');
                 console.log('⚠️ Instagram post failed:', igErr.response?.data?.error?.message || igErr.message);
                 platformStatuses.instagram = 'failed';
                 platformStatuses.instagramError = V.shortError(igErr, 200);
+            }
+        }
+
+        // ✅ Instagram Story (wahi video; Reel se alag, fail-safe)
+        if (isTestUpload || !igConfigured || !publicVideoUrl) {
+            platformStatuses.instagramStory = 'skipped';
+        } else {
+            try {
+                const igStoryId = await socialExtra.postInstagramStory({ videoUrl: publicVideoUrl });
+                platformStatuses.instagramStory = igStoryId ? 'completed' : 'skipped';
+                platformStatuses.instagramStoryId = igStoryId || null;
+                if (igStoryId) console.log(`✅ Instagram Story status recorded: ${igStoryId}`);
+            } catch (igStoryErr) {
+                console.log('⚠️ Instagram Story failed:', igStoryErr.response?.data?.error?.message || igStoryErr.message);
+                platformStatuses.instagramStory = 'failed';
+                platformStatuses.instagramStoryError = V.shortError(igStoryErr, 200);
             }
         }
 
