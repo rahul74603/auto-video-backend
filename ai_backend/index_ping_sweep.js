@@ -32,10 +32,15 @@ const { notifyIndexNow, buildGoogleJwt, SITE_URL } = require("./auto_indexer");
 const MAX_PER_RUN = 15;
 const WINDOW_MS = 72 * 60 * 60 * 1000;
 
+// statusField = sirf memory-filter hai, query me where NAHI lagta
+// (composite index missing par Firestore 400 deta tha — 11 Dec verify:
+// jobs/blogs/notices scan fail, 10 naye pages chhoot gaye).
+// Asal schema: jobs me status/publishedAt hai hi nahi (isLive/createdAt),
+// blogs me publishedDate hai.
 const COLLECTIONS = [
-  { name: "jobs", prefix: "/job/", statusField: "published", dateField: "publishedAt" },
+  { name: "jobs", prefix: "/job/", statusField: null, dateField: "createdAt" },
   { name: "fast_track", prefix: "/update/", statusField: "published", dateField: "publishedAt" },
-  { name: "blogs", prefix: "/blog/", statusField: "published", dateField: "publishedAt" },
+  { name: "blogs", prefix: "/blog/", statusField: "published", dateField: "publishedDate" },
   { name: "notices", prefix: "/notice/", statusField: "published", dateField: "publishedAt" },
   { name: "mock_tests", prefix: "/test/", statusField: null, dateField: "createdAt" },
   { name: "web_stories", prefix: "/web-stories/", statusField: null, dateField: "createdAt" },
@@ -62,6 +67,7 @@ function selectPingTargets(rows, nowMs) {
       const status = String(r.data.status || "").toLowerCase();
       if (SKIP_STATUSES.has(status)) return false;
       if (r.cfg.statusField && status !== r.cfg.statusField) return false;
+      if (r.data.isLive === false) return false;
       return toMillis(r.data[r.cfg.dateField] || r.data.createdAt) >= cutoff;
     })
     .sort((a, b) =>
@@ -106,9 +112,8 @@ async function sweepIndexPings(db, FieldValue, deps = {}) {
   const rows = [];
   for (const cfg of COLLECTIONS) {
     try {
-      let q = db.collection(cfg.name);
-      if (cfg.statusField) q = q.where("status", "==", cfg.statusField);
-      const snap = await q.orderBy(cfg.dateField, "desc").limit(60).get();
+      const snap = await db.collection(cfg.name)
+        .orderBy(cfg.dateField, "desc").limit(80).get();
       snap.docs.forEach((doc) => rows.push({ cfg, id: doc.id, ref: doc.ref, data: doc.data() }));
     } catch (e) {
       console.warn(`index-sweep: ${cfg.name} scan fail: ${e.message}`);
