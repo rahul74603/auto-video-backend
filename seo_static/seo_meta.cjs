@@ -586,13 +586,35 @@ function buildMetaFiles(colls, opts = {}) {
     if (fileLink) body += `<p><a href="${esc(fileLink)}">${esc(title)} — PDF Download</a></p>`;
     body += siblingHtml(type, slug, detailCat);
     body += relatedHtml(slug, category);
+    // Semrush 11 Dec 2026: og:type=article wale 473 pages par Article
+    // schema + machine-readable dates missing the — ye wahi addPage
+    // pages hain (material/test/course) jinka ld khaali tha. Ab asal
+    // doc dates se Article schema (date na ho to date field hi nahi,
+    // banawati taareekh kabhi nahi).
+    const posted = toIso(data.publishedAt || data.publishedDate || data.date || data.createdAt);
+    const modified = toIso(data.updatedAt) || posted;
+    const articleLd = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: truncate(title, 110),
+      image: [resolveImg(path, data, imgField, type)],
+      ...(posted ? { datePublished: posted, dateModified: modified } : {}),
+      author: { "@type": "Organization", name: ORG_NAME, url: SITE },
+      publisher: {
+        "@type": "Organization",
+        name: ORG_NAME,
+        logo: { "@type": "ImageObject", url: LOGO },
+      },
+      mainEntityOfPage: `${SITE}${path}`,
+      inLanguage: "hi",
+    };
     pages[path] = {
       t: truncate(data.seoTitle || data.title, 70),
       d: truncate(data.metaDescription || descText || `${title} - StudyGyaan`, 160),
       img: resolveImg(path, data, imgField, type),
       type: "article",
       content: body,
-      ld: [],
+      ld: [articleLd],
     };
   };
 
@@ -608,7 +630,10 @@ function buildMetaFiles(colls, opts = {}) {
     const body = data.content || data.description || data.articleHtml || "";
     const desc = truncate(data.metaDescription || stripHtml(body), 160);
     const img = resolveImg(path, data, "imageUrl", "blog");
-    const posted = toIso(data.publishedAt || data.createdAt) || new Date().toISOString();
+    // Blogs ke doc me asal taareekh `date`/`publishedDate` me hai —
+    // pehle sirf publishedAt/createdAt dekha jata tha, isliye har blog
+    // ki datePublished "aaj" ban jati thi (galat + roz badalti hui).
+    const posted = toIso(data.publishedAt || data.publishedDate || data.date || data.createdAt) || new Date().toISOString();
     const modified = toIso(data.updatedAt) || posted;
 
     const blogPosting = {
