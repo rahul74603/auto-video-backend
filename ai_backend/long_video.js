@@ -77,33 +77,20 @@ async function getYouTubeClient() {
 }
 
 // =========================================================
-// 📱 2. FACEBOOK UPLOAD ENGINE
+// 📱 2. FACEBOOK UPLOAD ENGINE — Reel + Story + Post (teeno)
+// Asal logic facebook_publish.js me hai. Return { reel, story, post }.
 // =========================================================
-async function uploadToFacebook(videoPath, description) {
-    const FB_PAGE_ID = process.env.FB_PAGE_ID;
-    const FB_PAGE_TOKEN = process.env.FB_PAGE_TOKEN;
-
-    if (!FB_PAGE_ID || !FB_PAGE_TOKEN) {
-        console.log('⚠️ Facebook skip किया।');
-        return;
-    }
-
-    console.log('📱 Facebook पर अपलोड शुरू...');
-    const formData = new FormData();
-    formData.append('access_token', FB_PAGE_TOKEN);
-    formData.append('source', fs.createReadStream(videoPath));
-    formData.append('description', description);
-
-    try {
-        const fbRes = await axios.post(
-            `https://graph.facebook.com/v25.0/${FB_PAGE_ID}/videos`,
-            formData,
-            { headers: formData.getHeaders() }
-        );
-        console.log('✅ Facebook वीडियो live! ID: ' + fbRes.data.id);
-    } catch (fbErr) {
-        console.error('❌ Facebook अपलोड फेल:', fbErr.response ? fbErr.response.data : fbErr.message);
-    }
+const { publishFacebookAll } = require('./facebook_publish');
+async function uploadToFacebook(videoPath, description, options = {}) {
+    console.log('📱 Facebook par Reel + Story + Post bhej rahe hain...');
+    const result = await publishFacebookAll({
+        videoPath,
+        description,
+        link: options.link,
+        message: options.message,
+    });
+    console.log('📱 Facebook result:', JSON.stringify(result));
+    return result;
 }
 
 // =========================================================
@@ -692,7 +679,7 @@ async function generateLongVideo() {
         }
 
         // 📱 Facebook Upload
-        await uploadToFacebook(videoPath, finalDescription);
+        await uploadToFacebook(videoPath, finalDescription, { link: seoData.postLink });
 
         // 💬 Auto Pinned Comment
         console.log('⏳ 15 seconds wait for comment...');
