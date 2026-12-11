@@ -30,6 +30,7 @@
 'use strict';
 
 const admin = require('firebase-admin');
+const { sweepIndexPings } = require('./index_ping_sweep');
 
 const MAX_PER_RUN = 1; // Eric ka order (1 Dec 2026): har 4 ghante me SIRF 1 publish — ek saath batch nahi
 
@@ -69,6 +70,7 @@ async function main() {
 
     if (snap.empty) {
         console.log('ℹ️ Koi draft nahi hai — kuch publish nahi hua.');
+        await runIndexSweep(db);
         return;
     }
 
@@ -98,7 +100,22 @@ async function main() {
     }
 
     console.log(`\n📊 Natija: published=${published} skipped=${skipped} failed=${failed}`);
+    await runIndexSweep(db);
     if (failed > 0) process.exitCode = 1;
+}
+
+/**
+ * Naye published pages ko Google/Bing ping (index_ping_sweep.js).
+ * Publish ke baad bhi aur bina draft ke bhi chalta hai, taaki Eric ke
+ * manual publish wale pages bhi manual "Request Indexing" ke bina
+ * Google tak pahunchein. Fail ho to publish par koi asar nahi.
+ */
+async function runIndexSweep(db) {
+    try {
+        await sweepIndexPings(db, admin.firestore.FieldValue);
+    } catch (e) {
+        console.warn('⚠️ Index sweep fail (publish par asar nahi):', e.message);
+    }
 }
 
 main().catch(e => { console.error('❌ Auto-publish fatal:', e.message); process.exit(1); });
