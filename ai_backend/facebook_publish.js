@@ -105,26 +105,10 @@ async function publishFacebookAll({ videoPath, description, link, message }) {
     console.error("❌ Facebook Story failed:", result.story.error);
   }
 
-  // 3) Normal feed Post (Page ke Posts section me dikhega)
-  try {
-    const res = await axios.post(
-      `${GRAPH}/${pageId}/feed`,
-      {
-        message: message || description || "",
-        ...(link ? { link } : {}),
-        access_token: token,
-      },
-      { timeout: 30000 }
-    );
-    if (!res.data || !res.data.id) {
-      throw new Error("feed post: id nahi mila — " + JSON.stringify(res.data).slice(0, 200));
-    }
-    result.post = { id: res.data.id };
-    console.log("✅ Facebook Post Live! ID: " + res.data.id);
-  } catch (err) {
-    result.post = { error: fbError(err) };
-    console.error("❌ Facebook Post failed:", result.post.error);
-  }
+  // 3) Alag text/feed Post BAND (Eric ka order, 11 Dec 2026):
+  // video + description Reel me hi pura jata hai, alag se text wali
+  // post duplicate lagti hai — woh nahi bhejni.
+  result.post = { skipped: "alag text post band hai (Eric, 11 Dec)" };
 
   return result;
 }
@@ -132,11 +116,11 @@ async function publishFacebookAll({ videoPath, description, link, message }) {
 // platformStatuses me likhne layak summary: completed (teeno) /
 // partial (kuch) / failed (koi nahi), IDs aur errors ke saath.
 function facebookStatusFields(result) {
-  const ok = ["reel", "story", "post"].filter(
+  const ok = ["reel", "story"].filter(
     (k) => result && result[k] && result[k].id
   ).length;
   return {
-    facebook: ok === 3 ? "completed" : ok > 0 ? "partial" : "failed",
+    facebook: ok === 2 ? "completed" : ok > 0 ? "partial" : "failed",
     facebookReelId: (result && result.reel && result.reel.id) || null,
     facebookStoryId: (result && result.story && result.story.id) || null,
     facebookPostId: (result && result.post && result.post.id) || null,
