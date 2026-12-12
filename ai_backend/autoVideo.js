@@ -1447,7 +1447,7 @@ const motionEngine = require('./agents/growth/motion_engine');
 
                 if (ref) {
                     console.log(`💾 Firestore update: ${collection}/${ref.id}`);
-                    await V.markCompleted(db, admin, collection, ref, { videoId, videoUrl });
+                    await V.markCompleted(db, admin, collection, ref, { videoId, videoUrl, platformStatuses });
                     console.log(`✅ Firestore updated: ${collection}/${ref.id}`);
                 } else {
                     console.log(`⚠️ ${collection} document नहीं मिला (id=${jobData.id}, slug=${jobData.slug}) — Firestore skip.`);
@@ -1565,7 +1565,8 @@ async function runFromRepositoryDispatch(jobData) {
             await V.safeUpdate(db, admin, collection, ref, (r) =>
                 V.markCompleted(db, admin, collection, r, {
                     videoId:  result.videoId,
-                    videoUrl: result.videoUrl
+                    videoUrl: result.videoUrl,
+                    platformStatuses: result.platformStatuses
                 })
             );
         } else {

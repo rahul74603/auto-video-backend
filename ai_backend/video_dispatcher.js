@@ -435,7 +435,7 @@ async function processJobLike(candidate, ctx) {
             } catch { /* ignore */ }
         }
 
-        return { ok: true, videoId: detail.videoId, videoUrl: detail.videoUrl };
+        return { ok: true, videoId: detail.videoId, videoUrl: detail.videoUrl, platformStatuses: detail.platformStatuses };
     }
 
     const error = detail.error || 'Video engine returned failure';
@@ -512,7 +512,7 @@ ${'─'.repeat(60)}`);
                 }).catch(() => {});
             } catch { /* ignore */ }
         }
-        return { ok: true, videoId: detail.videoId, videoUrl: detail.videoUrl };
+        return { ok: true, videoId: detail.videoId, videoUrl: detail.videoUrl, platformStatuses: detail.platformStatuses };
     }
 
     const error = detail.error || 'Mock test engine returned failure';

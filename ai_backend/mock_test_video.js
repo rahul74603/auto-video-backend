@@ -143,7 +143,7 @@ async function getYouTubeClient() {
 // 📱 2. FACEBOOK UPLOAD — Reel + Story + Post (teeno)
 // Asal logic facebook_publish.js me hai. Return { reel, story, post }.
 // =========================================================
-const { publishFacebookAll } = require('./facebook_publish');
+const { publishFacebookAll, facebookStatusFields } = require('./facebook_publish');
 async function uploadToFacebook(videoPath, description, options = {}) {
     console.log('📱 Facebook par Reel + Story + Post bhej rahe hain...');
     const result = await publishFacebookAll({
@@ -1206,11 +1206,22 @@ async function generateMockTestVideo(options = {}) {
             console.error('❌ YouTube upload failed:', ytErr.message);
         }
 
+        // Independent platform statuses — recording only, posting unchanged.
+        const platformStatuses = { youtube: ytVideoId ? 'completed' : 'failed' };
+
         // FACEBOOK (optional, public runs only — never fails the run)
         if (isTestUpload) {
             console.log('⏭️ Facebook skip — test upload.');
+            platformStatuses.facebook = 'skipped';
         } else {
-            await uploadToFacebook(finalVideoPath, seoDescription);
+            try {
+                const fbResult = await uploadToFacebook(finalVideoPath, seoDescription);
+                Object.assign(platformStatuses, facebookStatusFields(fbResult));
+            } catch (fbErr) {
+                console.log('⚠️ Facebook upload failed:', fbErr.message);
+                platformStatuses.facebook = 'failed';
+                platformStatuses.facebookError = V.shortError(fbErr, 200);
+            }
         }
 
         // TELEGRAM
@@ -1218,12 +1229,20 @@ async function generateMockTestVideo(options = {}) {
         const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
         if (isTestUpload) {
             console.log('⏭️ Telegram skip — test upload.');
+            platformStatuses.telegram = 'skipped';
         } else if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
             const tgMsg = `New Mock Test Live!\n\nSubject: ${subject}\nQuestions: ${totalQuestions}\nTitle: ${ytTitle}\n${ytVideoId ? `Watch: https://youtu.be/${ytVideoId}\n` : ''}\nTop Tags: ${seoTags.slice(0, 5).join(', ')}\n\nAuto-uploaded by StudyGyaan Bot!`;
-            await axios.post(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-                chat_id: TELEGRAM_CHAT_ID,
-                text: tgMsg
-            }).catch(() => console.log('⚠️ Telegram fail।'));
+            try {
+                await axios.post(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: tgMsg
+                });
+                platformStatuses.telegram = 'completed';
+            } catch (tgErr) {
+                console.log('⚠️ Telegram fail।');
+                platformStatuses.telegram = 'failed';
+                platformStatuses.telegramError = V.shortError(tgErr, 200);
+            }
         }
 
         // INSTAGRAM + THREADS (optional, public runs only — kabhi run fail nahi karte)
@@ -1231,6 +1250,8 @@ async function generateMockTestVideo(options = {}) {
         // pehle banana/post karna zaroori hai (final video yahin delete hota hai).
         if (isTestUpload) {
             console.log('⏭️ Instagram / Threads skip — test upload.');
+            platformStatuses.instagram = 'skipped';
+            platformStatuses.threads = 'skipped';
         } else if ((process.env.IG_USER_ID && process.env.FB_PAGE_TOKEN) || (process.env.THREADS_USER_ID && process.env.THREADS_ACCESS_TOKEN)) {
             const publicVideoUrl = await socialExtra.getPublicVideoUrl(finalVideoPath);
             const durationSec = await getVideoDurationSec(finalVideoPath);
@@ -1238,16 +1259,24 @@ async function generateMockTestVideo(options = {}) {
             if (publicVideoUrl) {
                 if (process.env.IG_USER_ID && process.env.FB_PAGE_TOKEN) {
                     try {
-                        await socialExtra.postToInstagram({ videoUrl: publicVideoUrl, caption: seoDescription });
+                        const igMediaId = await socialExtra.postToInstagram({ videoUrl: publicVideoUrl, caption: seoDescription });
+                        platformStatuses.instagram = igMediaId ? 'completed' : 'skipped';
+                        if (igMediaId) platformStatuses.instagramMediaId = igMediaId;
                     } catch (igErr) {
                         console.log('⚠️ Instagram fail:', igErr.response?.data?.error?.message || igErr.message);
+                        platformStatuses.instagram = 'failed';
+                        platformStatuses.instagramError = V.shortError(igErr.response?.data?.error?.message || igErr.message, 200);
                     }
                 }
                 if (process.env.THREADS_USER_ID && process.env.THREADS_ACCESS_TOKEN) {
                     try {
-                        await socialExtra.postToThreads({ videoUrl: publicVideoUrl, caption: seoDescription, durationSec, watchUrl: ytVideoId ? `https://youtu.be/${ytVideoId}` : '' });
+                        const threadsId = await socialExtra.postToThreads({ videoUrl: publicVideoUrl, caption: seoDescription, durationSec, watchUrl: ytVideoId ? `https://youtu.be/${ytVideoId}` : '' });
+                        platformStatuses.threads = threadsId ? 'completed' : 'skipped';
+                        if (threadsId) platformStatuses.threadsId = threadsId;
                     } catch (thErr) {
                         console.log('⚠️ Threads fail:', thErr.response?.data?.error?.message || thErr.message);
+                        platformStatuses.threads = 'failed';
+                        platformStatuses.threadsError = V.shortError(thErr.response?.data?.error?.message || thErr.message, 200);
                     }
                 }
                 await socialExtra.cleanupTempVideoAsset();
@@ -1284,6 +1313,7 @@ async function generateMockTestVideo(options = {}) {
                 V.markCompleted(db, admin, 'mock_tests', r, {
                     videoId: ytVideoId,
                     videoUrl,
+                    platformStatuses,
                     extra: { mockVideoMade: true }
                 })
             );
@@ -1291,7 +1321,7 @@ async function generateMockTestVideo(options = {}) {
         }
 
         console.log("✅ All done!");
-        return { success: true, videoId: ytVideoId, videoUrl };
+        return { success: true, videoId: ytVideoId, videoUrl, platformStatuses };
 
     } catch (error) {
         const uploadFailed = renderCompleted === true;
