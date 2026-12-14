@@ -900,6 +900,12 @@ function buildMetaFiles(colls, opts = {}) {
     .map(({ id, data }) => `<li><a href="${SITE}${base}/${esc(cleanSlug(data.slug, id))}">${esc(stripHtml(data.title))}</a></li>`)
     .join("");
 
+  // Archive nav block (14 Dec 2026 audit): archive pages kabhi crawl hi nahi
+  // hue the (Discovered/Unknown, lastCrawl null) — homepage aur category
+  // listings se seedha link mile to Googlebot 1-2 click me har detail page
+  // tak pahunchega. Sirf bot-view content hai, SPA par asar nahi.
+  const archiveNav = `<h2>Saare Pages — Complete Archive</h2><p><a href="${SITE}/job/archive">All Govt Jobs</a> | <a href="${SITE}/update/archive">All Updates</a> | <a href="${SITE}/blog/archive">All Blog Posts</a> | <a href="${SITE}/test/archive">All Mock Tests</a> | <a href="${SITE}/web-stories/archive">All Web Stories</a> | <a href="${SITE}/material/archive">All Study Material</a> | <a href="${SITE}/courses">All Courses</a></p>`;
+
   // P1-5: listing titles me dynamic year (Jan-2027 staleness fix)
   const YEAR_NOW = new Date().getFullYear();
   const addListing = (pathKey, meta) => {
@@ -911,7 +917,7 @@ function buildMetaFiles(colls, opts = {}) {
   addListing("/", {
     t: "StudyGyaan - Free Study Material, Govt Jobs & Mock Tests",
     d: "StudyGyaan par payein Latest Sarkari Naukri, Free PDF Notes, Online Mock Tests, Admit Card, Result aur Premium Study Material. SSC, Railway, Bank, Police Exam ki best taiyari.",
-    content: `<h2>Latest Govt Jobs</h2><ul>${jobLinks(15)}</ul><h2>Fast Track Updates</h2><ul>${collectionLinks(colls.fast_track || [], "/update", 10)}</ul><p><a href="${SITE}/govt-jobs">सभी Latest Govt Jobs</a> | <a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/blog">Blog</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/update/archive">All Updates</a></p>`,
+    content: `<h2>Latest Govt Jobs</h2><ul>${jobLinks(15)}</ul><h2>Fast Track Updates</h2><ul>${collectionLinks(colls.fast_track || [], "/update", 10)}</ul><p><a href="${SITE}/govt-jobs">सभी Latest Govt Jobs</a> | <a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/blog">Blog</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/update/archive">All Updates</a></p>${archiveNav}`,
   });
 
   addListing("/notice-board", {
@@ -923,31 +929,31 @@ function buildMetaFiles(colls, opts = {}) {
   addListing("/govt-jobs", {
     t: `Latest Govt Jobs ${YEAR_NOW} - सरकारी नौकरी | StudyGyaan`,
     d: `Sabhi Latest Government Jobs ${YEAR_NOW} ki jankari. SSC, Railway, Bank, Police, UPSC aur State PSC ki Vacancy, Syllabus aur Preparation Tips.`,
-    content: `<h2>Active Bhartiyan</h2><ul>${jobLinks(30)}</ul><p><a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/job/archive">All Govt Jobs</a></p>`,
+    content: `<h2>Active Bhartiyan</h2><ul>${jobLinks(30)}</ul><p><a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/job/archive">All Govt Jobs</a></p>${archiveNav}`,
   });
 
   addListing("/results", {
     t: `Latest Results ${YEAR_NOW} - Sarkari Exam Results | StudyGyaan`,
     d: "Sabhi Sarkari Exam Results, Merit List, Cut Off — university results, board results aur government exam results sabse pehle StudyGyaan par.",
-    content: `<h2>Latest Results</h2><ul>${updatesByCategory("result", 25)}</ul><p><a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/answer-key">Answer Keys</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>`,
+    content: `<h2>Latest Results</h2><ul>${updatesByCategory("result", 25)}</ul><p><a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/answer-key">Answer Keys</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>${archiveNav}`,
   });
 
   addListing("/admit-card", {
     t: `Admit Card ${YEAR_NOW} - Download Hall Ticket | StudyGyaan`,
     d: "Sabhi Sarkari Exam ke Admit Card, Hall Ticket, Call Letter — direct download link ke saath sabse fast update StudyGyaan par.",
-    content: `<h2>Latest Admit Cards</h2><ul>${updatesByCategory("admit", 25)}</ul><p><a href="${SITE}/results">Results</a> | <a href="${SITE}/answer-key">Answer Keys</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>`,
+    content: `<h2>Latest Admit Cards</h2><ul>${updatesByCategory("admit", 25)}</ul><p><a href="${SITE}/results">Results</a> | <a href="${SITE}/answer-key">Answer Keys</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>${archiveNav}`,
   });
 
   addListing("/answer-key", {
     t: `Answer Key ${YEAR_NOW} - Sarkari Exam Answer Keys | StudyGyaan`,
     d: "Sabhi Government Exam ki Official Answer Key, Model Answer Key aur Response Sheet — direct PDF link ke saath.",
-    content: `<h2>Latest Answer Keys</h2><ul>${updatesByCategory("answer", 25)}</ul><p><a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>`,
+    content: `<h2>Latest Answer Keys</h2><ul>${updatesByCategory("answer", 25)}</ul><p><a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>${archiveNav}`,
   });
 
   addListing("/syllabus", {
     t: `Exam Syllabus & Pattern ${YEAR_NOW} | StudyGyaan`,
     d: "SSC, Railway, Bank, Police, UPSC aur sabhi Sarkari Exam ka latest Syllabus aur Exam Pattern Hindi me.",
-    content: `<h2>Latest Syllabus</h2><ul>${updatesByCategory("syllabus", 25)}</ul><p><a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/free-study-material">Free Study Material</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>`,
+    content: `<h2>Latest Syllabus</h2><ul>${updatesByCategory("syllabus", 25)}</ul><p><a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/free-study-material">Free Study Material</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>${archiveNav}`,
   });
 
   addListing("/update", {
@@ -1019,6 +1025,14 @@ function buildMetaFiles(colls, opts = {}) {
     t: "All Study Material — Complete List | StudyGyaan",
     d: "StudyGyaan ke saare Free Study Material, PDF Notes aur Practice Sets ki puri list.",
     content: `<h2>All Study Material</h2><ul>${collectionLinks([...(colls.study_materials || []), ...(colls.studyMaterials || [])], "/material", 100000)}</ul><p><a href="${SITE}/free-study-material">Free Study Material</a> | <a href="${SITE}/test">Mock Tests</a></p>`,
+  });
+
+  // /courses listing (14 Dec audit: sitemap me tha par bot-page hi nahi tha,
+  // Google ke liye Discovered-not-indexed, kabhi crawl nahi hua)
+  addListing("/courses", {
+    t: "All Courses — Complete List | StudyGyaan",
+    d: "StudyGyaan ke saare courses ki puri list — SSC, Railway, Bank, Police aur dusre exams ke liye.",
+    content: `<h2>All Courses</h2><ul>${collectionLinks(colls.courses || [], "/course", 100000)}</ul><p><a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/free-study-material">Free Study Material</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>${archiveNav}`,
   });
 
   // meta.php 2-hisso wale (detail-jaise) raasto ko unke section JSON me

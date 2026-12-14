@@ -93,6 +93,7 @@ const STATIC_PAGES = [
   { path: "/privacy-policy", priority: "0.5", freq: "monthly" },
   { path: "/terms-conditions", priority: "0.5", freq: "monthly" },
   { path: "/courses", priority: "0.8", freq: "weekly" },
+  { path: "/update/archive", priority: "0.7", freq: "weekly" },
   { path: "/job/archive", priority: "0.7", freq: "weekly" },
   { path: "/blog/archive", priority: "0.7", freq: "weekly" },
   { path: "/test/archive", priority: "0.7", freq: "weekly" },
