@@ -209,35 +209,154 @@ function deriveAddressRegionCjs(location) {
     return null;
 }
 
+// 📍 Job address todna (GSC 2026-12-16: streetAddress/postalCode gayab).
+// Rule wahi: NEVER invent — postalCode sirf location me asal 6-digit PIN mile
+// tabhi; streetAddress sirf tab jab location me locality se pehle asal
+// sanstha/sadak/mohalla wala hissa ho. City+State wale me street NAHI banega.
+const GENERIC_LOC_PART = /^(all india.*|pan india|all over india|across india|across the country|anywhere.*|various.*|india|transferable.*|.*transferable.*|.*recruitment.*|.*service liability.*|remote.*|other locations?|ho|regional offices.*|sites?|.*ट्रांसफर.*|.*कहीं भी.*)$/i;
+const STREET_HINT = /(road|street|nagar|marg|colony|sector|block|phase|campus|university|college|institute|hospital|department|factory|tribunal|kendra|village|district|school|academy|centre|center|dockyard|section|laboratory|division|office|complex|building|floor|plot|industrial|estate|railway|airport|port|fort|cantonment|bhawan|bhavan|sadan|mandal|parishad|nigam|board|commission|authority|society|trust|faculty|polytechnic|vidyalaya|ashram|math|temple|church|masjid)/i;
+
+function stateInPart(part) {
+    const norm = normStateJs(part).replace(/^u t /, "").replace(/^ut /, "").trim();
+    if (IN_STATES.has(norm)) return { state: norm, exact: true };
+    // Lambe state naam pehle, taaki "new delhi" me "delhi" pehle na pakde.
+    const sorted = [...IN_STATES].sort((a, b) => b.length - a.length);
+    for (const st of sorted) {
+        if (new RegExp(`(^| )${st.replace(/&/g, "&")}($| )`).test(norm)) return { state: st, exact: false };
+    }
+    return null;
+}
+
+function parseJobAddressCjs(location) {
+    const raw0 = stripHtml(location);
+    if (!raw0) return { "@type": "PostalAddress", addressLocality: "India", addressCountry: "IN" };
+    // PIN: sirf location string me asal 6-digit PIN ho tabhi postalCode.
+    const pinMatch = raw0.match(/\b([1-9]\d{5})\b/);
+    const postalCode = pinMatch ? pinMatch[1] : null;
+    let raw = raw0.replace(/\b[1-9]\d{5}\b/g, " ").replace(/[\s\-–—]+$/, "").trim();
+    // Bracket wala hissa bhi address ka hissa ho sakta hai (e.g. "(Odisha)").
+    raw = raw.replace(/[()]/g, ",");
+    let parts = raw.split(",").map((x) => x.replace(/[\s\-–—]+$/, "").replace(/^[\s\-–—]+/, "").trim()).filter(Boolean);
+    parts = parts.filter((x, i) => i === 0 || !GENERIC_LOC_PART.test(x));
+    if (!parts.length) parts = [raw0];
+
+    let region = null, locality = null, street = null;
+    let stateIdx = -1, stateExact = false;
+    for (let i = 0; i < parts.length; i++) {
+        const hit = stateInPart(parts[i]);
+        if (hit) { stateIdx = i; region = titleCaseStateJs(hit.state); stateExact = hit.exact; break; }
+    }
+    if (stateIdx >= 0) {
+        const before = parts.slice(0, stateIdx);
+        const after = parts.slice(stateIdx + 1).filter((x) => !GENERIC_LOC_PART.test(x));
+        if (!stateExact) {
+            // "University of Delhi" / "District Courts of Madhya Pradesh":
+            // state wala shabd hata kar bacha hissa street/locality banta hai.
+            const rest = parts[stateIdx].replace(new RegExp(region, "i"), "").replace(/\b(of|in|at|u\.?t\.?)\b/gi, " ").replace(/\s+/g, " ").trim();
+            const all = [...before, ...(rest ? [rest] : [])];
+            if (all.length >= 2 && /^(university|district courts?|high court|government|govt\.?)$/i.test(all[all.length - 1])) {
+                street = all.join(", "); locality = region;
+            } else if (all.length >= 2) { street = all.slice(0, -1).join(", "); locality = all[all.length - 1]; }
+            else if (all.length === 1) locality = all[0];
+            else locality = region;
+        } else if (before.length >= 2) {
+            street = before.slice(0, -1).join(", ");
+            locality = before[before.length - 1];
+        } else if (before.length === 1) {
+            locality = before[0];
+        } else {
+            locality = after[0] || parts[stateIdx];
+        }
+    } else if (parts.length >= 2 && parts.some((x) => STREET_HINT.test(x))) {
+        street = parts.slice(0, -1).join(", ");
+        locality = parts[parts.length - 1];
+    } else {
+        // Ek sheher, ya shehron ki list — poora location hi locality rahega,
+        // jhootha streetAddress nahi banega.
+        locality = parts.join(", ");
+    }
+    const addr = { "@type": "PostalAddress" };
+    if (street && street.toLowerCase() !== String(locality).toLowerCase()) addr.streetAddress = street;
+    addr.addressLocality = locality || "India";
+    if (region) addr.addressRegion = region;
+    if (postalCode) addr.postalCode = postalCode;
+    addr.addressCountry = "IN";
+    return addr;
+}
+
 const SALARY_MIN_MONTHLY = 3000;
 const SALARY_MAX_MONTHLY = 1000000;
 
+// 7th CPC Pay Matrix (CCS Revised Pay Rules 2016, Level-13 2017 amendment):
+// Level likha ho to uski asal basic-pay range yahi hai — andaza nahi, sarkari table.
+const PAY_MATRIX_7CPC = {
+    1: [18000, 56900], 2: [19900, 63200], 3: [21700, 69100], 4: [25500, 81100],
+    5: [29200, 92300], 6: [35400, 112400], 7: [44900, 142400], 8: [47600, 151100],
+    9: [53100, 167800], 10: [56100, 177500], 11: [67700, 208700], 12: [78800, 209200],
+    13: [123100, 215900], "13A": [131100, 216600], 14: [144200, 218200],
+    15: [182200, 224100], 16: [205400, 224400], 17: [225000, 225000], 18: [250000, 250000],
+};
+
+function salaryAmount(unitText, min, max) {
+    const value = { "@type": "QuantitativeValue", unitText };
+    if (max && max > min) { value.minValue = min; value.maxValue = max; }
+    else value.value = min;
+    return { "@type": "MonetaryAmount", currency: "INR", value };
+}
+
 function parseBaseSalaryCjs(raw) {
-    const text = String(raw || "").replace(/[,\s]/g, "").replace(/\u20b9/g, " ");
-    if (!text) return null;
-    const range = text.match(/(\d{4,7})\s*(?:-|\u2013|to|\u0938\u0947)\s*(\d{4,7})/i);
-    if (range) {
-        const min = Number(range[1]);
-        const max = Number(range[2]);
-        if (min >= SALARY_MIN_MONTHLY && max <= SALARY_MAX_MONTHLY && min < max) {
-            return {
-                "@type": "MonetaryAmount",
-                currency: "INR",
-                value: { "@type": "QuantitativeValue", unitText: "MONTH", minValue: min, maxValue: max },
-            };
-        }
-        return null;
+    const original = String(raw || "").trim();
+    if (!original) return null;
+    const lower = original.toLowerCase();
+    // Per-sitting / per-hour / per-day rakam monthly salary NAHI hai — omit.
+    if (/(per sitting|per hour|per day|daily wage|prati din)/.test(lower) &&
+        !/(per month|monthly|p\.?\s?m\.?\b|pratimah|प्रतिमाह)/.test(lower)) return null;
+
+    // Lakh / LPA (saalana): "7.5 LPA to 15 LPA", "₹12.0 Lakhs per annum",
+    // "CTC ₹5.58 lakh to ₹16.21 lakh p.a.", "₹21.07 Lakhs to ₹55.49 Lakhs per annum"
+    const lakhNums = [...original.matchAll(/(\d+(?:\.\d+)?)\s*(?:lakhs?|lpa)\b/gi)]
+        .map((m) => Math.round(parseFloat(m[1]) * 100000))
+        .filter((n) => n >= 100000 && n <= 10000000);
+    if (lakhNums.length) {
+        return salaryAmount("YEAR", Math.min(...lakhNums), Math.max(...lakhNums));
     }
-    const single = text.match(/(?:^|\D)(\d{4,7})(?:\D|$)/);
-    if (single) {
-        const value = Number(single[1]);
-        if (value >= SALARY_MIN_MONTHLY && value <= SALARY_MAX_MONTHLY) {
-            return {
-                "@type": "MonetaryAmount",
-                currency: "INR",
-                value: { "@type": "QuantitativeValue", unitText: "MONTH", value },
-            };
-        }
+
+    // Ankde saaf karo: Indian comma hatao (1,42,400 → 142400).
+    const text = original.replace(/(\d),(?=\d)/g, "$1");
+
+    // Range(s): post-wise kai range hon to kul min–max (sab posts cover).
+    const ranges = [...text.matchAll(/(\d{4,7})\s*(?:-|–|—|to|से)\s*(?:₹|rs\.?)?\s*(\d{4,7})/gi)]
+        // "17000-750-22250" jaisi increment-scale ko range mat samjho.
+        .filter((m) => !/[\d-]/.test(text[m.index - 1] || "") && !/^\s*-\s*\d/.test(text.slice(m.index + m[0].length)))
+        .map((m) => [Number(m[1]), Number(m[2])])
+        .filter(([a, b]) => a >= SALARY_MIN_MONTHLY && b <= SALARY_MAX_MONTHLY && a < b);
+    if (ranges.length) {
+        return salaryAmount("MONTH",
+            Math.min(...ranges.map((r) => r[0])), Math.max(...ranges.map((r) => r[1])));
+    }
+
+    // Akele ankde: sirf currency ke saath wale (₹/Rs) ya "/- per month" wale,
+    // ya poora field hi sirf ankda ho. Level/year jaise ankde nahi pakdenge.
+    let singles = [...text.matchAll(/(?:₹|rs\.?|inr)\s*(\d{4,7})/gi)].map((m) => Number(m[1]));
+    if (!singles.length) {
+        singles = [...text.matchAll(/(\d{4,7})\s*(?:\/-|per month|p\.?\s?m\.?\b|प्रतिमाह)/gi)].map((m) => Number(m[1]));
+    }
+    if (!singles.length && /^\d{4,7}$/.test(text.trim())) singles = [Number(text.trim())];
+    singles = singles.filter((n) => n >= SALARY_MIN_MONTHLY && n <= SALARY_MAX_MONTHLY);
+    if (singles.length) {
+        // "₹67,000 + HRA ₹13,400" — plus ke baad allowance hai, base pehla ankda.
+        if (text.includes("+")) return salaryAmount("MONTH", singles[0]);
+        return salaryAmount("MONTH", Math.min(...singles), Math.max(...singles));
+    }
+
+    // Sirf Level likha hai (ankda nahi) — 7th CPC table se asal range.
+    const levels = [...original.matchAll(/level[-\s]?(\d{1,2})(a)?\b/gi)]
+        .map((m) => (m[2] && m[1] === "13" ? "13A" : String(Number(m[1]))))
+        .filter((k) => PAY_MATRIX_7CPC[k]);
+    if (levels.length) {
+        const mins = levels.map((k) => PAY_MATRIX_7CPC[k][0]);
+        const maxs = levels.map((k) => PAY_MATRIX_7CPC[k][1]);
+        return salaryAmount("MONTH", Math.min(...mins), Math.max(...maxs));
     }
     return null;
 }
@@ -338,7 +457,7 @@ function buildMetaFiles(colls, opts = {}) {
       validThrough && Date.parse(`${validThrough}T23:59:59+05:30`) < Date.now()
     );
 
-    const jobRegion = deriveAddressRegionCjs(data.location);
+    const jobAddress = parseJobAddressCjs(data.location);
     const jobBaseSalary = parseBaseSalaryCjs(data.salary || data.payScale);
     const jobPosting = {
       "@context": "https://schema.org",
@@ -353,12 +472,7 @@ function buildMetaFiles(colls, opts = {}) {
       },
       jobLocation: {
         "@type": "Place",
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: stripHtml(data.location) || "India",
-          ...(jobRegion ? { addressRegion: jobRegion } : {}),
-          addressCountry: "IN",
-        },
+        address: jobAddress,
       },
       ...(jobBaseSalary ? { baseSalary: jobBaseSalary } : {}),
       employmentType: "FULL_TIME",
@@ -1145,4 +1259,4 @@ function buildMetaFiles(colls, opts = {}) {
   };
 }
 
-module.exports = { buildMetaFiles, parseLastDate };
+module.exports = { buildMetaFiles, parseLastDate, parseJobAddressCjs, parseBaseSalaryCjs };
