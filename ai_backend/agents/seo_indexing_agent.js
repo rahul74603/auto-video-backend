@@ -145,13 +145,36 @@ async function fetchSitemap(sitemapUrl, seen = new Set(), depth = 0) {
   if (!normalized || seen.has(normalized) || depth > MAX_SITEMAP_DEPTH) return [];
   seen.add(normalized);
 
-  const response = await axios.get(normalized, {
-    timeout: 30000,
-    maxContentLength: 20 * 1024 * 1024,
-    headers: { "User-Agent": USER_AGENT, Accept: "application/xml,text/xml,*/*" }
-  });
+  // Ek pal ki network gadbad poora run na giraye (17 Dec ka night run
+  // bina retry ke 1 second me gira tha): 3 koshish, 5s/10s ruk kar.
+  let parsed = null;
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await axios.get(normalized, {
+        timeout: 30000,
+        maxContentLength: 20 * 1024 * 1024,
+        headers: { "User-Agent": USER_AGENT, Accept: "application/xml,text/xml,*/*" }
+      });
+      parsed = await new xml2js.Parser({ explicitArray: true }).parseStringPromise(response.data);
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      console.warn(`Sitemap fetch fail (koshish ${attempt}/3): ${normalized} — ${error.message}`);
+      if (attempt < 3) await sleep(attempt * 5000);
+    }
+  }
+  if (lastError) {
+    // Child sitemap atke to baaki sitemaps se kaam chalao; sirf sabse upar
+    // wala sitemap hi na mile to run rokna sahi hai.
+    if (depth > 0) {
+      console.warn(`Child sitemap chhod diya (3 koshish fail): ${normalized}`);
+      return [];
+    }
+    throw lastError;
+  }
 
-  const parsed = await new xml2js.Parser({ explicitArray: true }).parseStringPromise(response.data);
   if (parsed.sitemapindex?.sitemap) {
     const nested = [];
     for (const item of parsed.sitemapindex.sitemap) {
