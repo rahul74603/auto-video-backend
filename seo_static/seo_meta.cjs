@@ -1002,6 +1002,12 @@ function buildMetaFiles(colls, opts = {}) {
     ])],
   };
 
+  // 🔗 Trailing-slash aliases (19 Dec 2026 internal-linking experiment):
+  // /tools asal me directory hai, request /tools/ par 301 hoti hai; bot
+  // lookup slash wale path se aaye to bhi wahi content mile.
+  pages["/tools/"] = pages["/tools"];
+  pages["/cgpa-to-percentage-calculator/"] = pages["/cgpa-to-percentage-calculator"];
+
   // ============================================================
   // 🏠 HOMEPAGE + LISTING PAGES — har bot-URL pe proper title/desc/
   // canonical + internal links (Ahrefs missing-description fix)
@@ -1047,7 +1053,7 @@ function buildMetaFiles(colls, opts = {}) {
   addListing("/", {
     t: "StudyGyaan - Free Study Material, Govt Jobs & Mock Tests",
     d: "StudyGyaan par payein Latest Sarkari Naukri, Free PDF Notes, Online Mock Tests, Admit Card, Result aur Premium Study Material. SSC, Railway, Bank, Police Exam ki best taiyari.",
-    content: `<h2>Latest Govt Jobs</h2><ul>${jobLinks(15)}</ul><h2>Fast Track Updates</h2><ul>${collectionLinks(colls.fast_track || [], "/update", 10)}</ul><p><a href="${SITE}/govt-jobs">सभी Latest Govt Jobs</a> | <a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/blog">Blog</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/update/archive">All Updates</a></p>${archiveNav}`,
+    content: `<h2>Latest Govt Jobs</h2><ul>${jobLinks(15)}</ul><h2>Fast Track Updates</h2><ul>${collectionLinks(colls.fast_track || [], "/update", 10)}</ul><h2>Free Sarkari Tools</h2><ul><li><a href="${SITE}/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator — CGPA se Percentage Nikale</a></li><li><a href="${SITE}/tools/">Photo & Signature Resizer, Age Calculator, Percentage Calculator — Saare Free Tools</a></li></ul><p><a href="${SITE}/govt-jobs">सभी Latest Govt Jobs</a> | <a href="${SITE}/test">Free Mock Tests</a> | <a href="${SITE}/blog">Blog</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/update/archive">All Updates</a></p>${archiveNav}`,
   });
 
   addListing("/notice-board", {

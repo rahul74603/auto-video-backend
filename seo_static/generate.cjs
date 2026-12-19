@@ -81,7 +81,7 @@ const STATIC_PAGES = [
   { path: "/answer-key", priority: "0.9", freq: "daily" },
   { path: "/syllabus", priority: "0.9", freq: "daily" },
   { path: "/admit-card", priority: "0.9", freq: "daily" },
-  { path: "/tools", priority: "0.8", freq: "weekly" },
+  { path: "/tools/", priority: "0.8", freq: "weekly" },
   { path: "/cgpa-to-percentage-calculator/", priority: "0.8", freq: "monthly" },
   { path: "/blog", priority: "0.9", freq: "daily" },
   { path: "/test", priority: "0.9", freq: "daily" },
