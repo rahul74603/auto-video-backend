@@ -982,8 +982,24 @@ function buildMetaFiles(colls, opts = {}) {
     d: "Free sarkari form tools — photo/signature resizer (20KB/50KB), image compressor, age eligibility calculator, percentage calculator. 100% free.",
     img: DEFAULT_IMG,
     type: "website",
-    content: `<p>StudyGyaan ke free Sarkari Tools — form bharne ke saare kaam browser me hi.</p><h2>Available Tools</h2><ul><li><a href="${SITE}/tools#photo-resizer">Photo & Signature Resizer (20KB/50KB form-ready)</a></li><li><a href="${SITE}/tools#image-compressor">Image Compressor (KB target)</a></li><li><a href="${SITE}/tools#age-calculator">Age Calculator (eligibility check)</a></li><li><a href="${SITE}/tools#percentage-calculator">Percentage Calculator</a></li><li><a href="${SITE}/tools#word-counter">Word & Character Counter</a></li></ul><p><a href="${SITE}/govt-jobs">Latest Govt Jobs</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a></p>`,
+    content: `<p>StudyGyaan ke free Sarkari Tools — form bharne ke saare kaam browser me hi.</p><h2>Available Tools</h2><ul><li><a href="${SITE}/tools#photo-resizer">Photo & Signature Resizer (20KB/50KB form-ready)</a></li><li><a href="${SITE}/tools#image-compressor">Image Compressor (KB target)</a></li><li><a href="${SITE}/tools#age-calculator">Age Calculator (eligibility check)</a></li><li><a href="${SITE}/tools#percentage-calculator">Percentage Calculator</a></li><li><a href="${SITE}/tools#word-counter">Word & Character Counter</a></li><li><a href="${SITE}/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a></li></ul><p><a href="${SITE}/govt-jobs">Latest Govt Jobs</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a></p>`,
     ld: [],
+  };
+
+  // 🧮 CGPA CALCULATOR page (19 Dec 2026, GSC question-query data par) —
+  // asal page static HTML hai (generate.cjs deploy karta hai); ye entry
+  // bot-JSON me bhi pura content rakhti hai taaki dono raaste sahi rahein.
+  pages["/cgpa-to-percentage-calculator"] = {
+    t: "CGPA to Percentage Calculator — CGPA se Percentage Nikale",
+    d: "Free CGPA to Percentage Calculator — CBSE formula Percentage = CGPA × 9.5. 10 CGPA = 95%, 8.5 CGPA = 80.75%. Percentage se CGPA bhi nikalein.",
+    img: DEFAULT_IMG,
+    type: "website",
+    content: `<p>CGPA se percentage kaise nikale — CBSE formula: <strong>Percentage = CGPA × 9.5</strong>. 10 CGPA = 95%, 9.0 CGPA = 85.5%, 8.5 CGPA = 80.75%, 7.5 CGPA = 71.25%.</p><h2>Formula</h2><p>10 point scale (CBSE): Percentage = CGPA × 9.5. Percentage se CGPA: CGPA = Percentage ÷ 9.5. 4 point scale: (CGPA ÷ 4) × 100. 5 point scale: (CGPA ÷ 5) × 100.</p><p>Note: kuch university CGPA × 10 ya (CGPA − 0.5) × 10 wala formula use karti hain — sarkari form me apni university/board ka niyam hi likhein.</p><p><a href="${"${SITE}"}/tools">Saare Free Tools</a> | <a href="${"${SITE}"}/govt-jobs">Latest Govt Jobs</a> | <a href="${"${SITE}"}/test">Free Mock Tests</a> | <a href="${"${SITE}"}/blog">Blog</a></p>`,
+    ld: [faqSchema([
+      { question: "CGPA se percentage kaise nikale?", answer: "CBSE ke formula se Percentage = CGPA × 9.5. Example: 8.5 CGPA × 9.5 = 80.75%." },
+      { question: "10 CGPA kitne percent hota hai?", answer: "CBSE formula (CGPA × 9.5) se 10 CGPA = 95%. Kuch university CGPA × 10 use karti hain, wahan 100% mana jata hai." },
+      { question: "Percentage se CGPA kaise nikale?", answer: "Percentage ko 9.5 se divide kar dijiye. Example: 80.75% ÷ 9.5 = 8.5 CGPA." },
+    ])],
   };
 
   // ============================================================

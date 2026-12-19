@@ -82,6 +82,7 @@ const STATIC_PAGES = [
   { path: "/syllabus", priority: "0.9", freq: "daily" },
   { path: "/admit-card", priority: "0.9", freq: "daily" },
   { path: "/tools", priority: "0.8", freq: "weekly" },
+  { path: "/cgpa-to-percentage-calculator/", priority: "0.8", freq: "monthly" },
   { path: "/blog", priority: "0.9", freq: "daily" },
   { path: "/test", priority: "0.9", freq: "daily" },
   { path: "/web-stories", priority: "0.9", freq: "daily" },
@@ -831,6 +832,18 @@ async function main() {
   }
 
   // meta.php ko bhi upload folder me copy karo
+  // 🧮 CGPA calculator static page (19 Dec 2026) — visitor + bot dono ko
+  // yahi pura HTML milta hai; directory hai isliye URL trailing slash par
+  // 301 hota hai, canonical/sitemap bhi slash wala rakha hai.
+  try {
+    const cgpaDir = path.join(OUT_DIR, "cgpa-to-percentage-calculator");
+    fs.mkdirSync(cgpaDir, { recursive: true });
+    fs.copyFileSync(path.join(__dirname, "cgpa-to-percentage-calculator.html"), path.join(cgpaDir, "index.html"));
+    console.log("   ✅ cgpa-to-percentage-calculator/index.html (copied)");
+  } catch (e) {
+    console.error("⚠️ cgpa page copy error:", e.message);
+  }
+
   try {
     fs.copyFileSync(path.join(__dirname, "meta.php"), path.join(OUT_DIR, "meta.php"));
     console.log("   ✅ meta.php (copied)");
