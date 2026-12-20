@@ -100,6 +100,8 @@ const STATIC_PAGES = [
   { path: "/tools/physical-calculator", priority: "0.7", freq: "monthly" },
   { path: "/tools/cgpa-calculator", priority: "0.7", freq: "monthly" },
   { path: "/tools/study-timer", priority: "0.7", freq: "monthly" },
+  { path: "/tools/note-converter", priority: "0.7", freq: "monthly" },
+  { path: "/tools/link-to-pdf", priority: "0.7", freq: "monthly" },
   { path: "/cgpa-to-percentage-calculator/", priority: "0.8", freq: "monthly" },
   { path: "/blog", priority: "0.9", freq: "daily" },
   { path: "/test", priority: "0.9", freq: "daily" },
