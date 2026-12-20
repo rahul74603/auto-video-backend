@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Checklist Generator — Form Ke Liye Documents</title>
+<meta name="description" content="SSC, Railway, IBPS, UPSC form ke liye photo, signature, marksheet aur category documents ki checklist banayein, tick karein aur print karein.">
+<link rel="canonical" href="https://studygyaan.in/document-checklist-generator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Document Checklist Generator — Form Ke Liye Documents">
+<meta property="og:description" content="Exam aur category chunein, form bharne se pehle documents ki taiyaar checklist paayein — photo, signature, marksheet, caste/EWS/PwD certificate sab ke saath.">
+<meta property="og:url" content="https://studygyaan.in/document-checklist-generator/">
+<meta property="og:image" content="https://studygyaan.in/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Sarkari form bharne ke liye kaun se documents chahiye?","acceptedAnswer":{"@type":"Answer","text":"Aam taur par passport size photo, signature, 10th aur 12th ki marksheet-certificate, graduation ki marksheet-degree (jahan maangi ho), ek ID proof aur category ke hisaab se caste, EWS ya PwD certificate chahiye hota hai. Pakki list hamesha us bharti ke official notification me dekhein."}},
+{"@type":"Question","name":"Photo aur signature ka size aur KB kitna hona chahiye?","acceptedAnswer":{"@type":"Answer","text":"Aam range me photo JPG format me lagbhag 20 se 50 KB aur signature lagbhag 10 se 20 KB manga jata hai, lekin har bharti ka size aur KB alag ho sakta hai. Upload karne se pehle notification me diya gaya pakka size aur KB zaroor check karein."}},
+{"@type":"Question","name":"OBC, SC, ST aur EWS candidates ko kaun sa extra document chahiye?","acceptedAnswer":{"@type":"Answer","text":"OBC candidates ko aam taur par OBC (Non-Creamy Layer) caste certificate, SC/ST candidates ko caste certificate aur EWS candidates ko EWS certificate chahiye hota hai. Certificate kis format me aur kitna purana chalega, ye notification me pakka karein."}},
+{"@type":"Question","name":"PwD aur Ex-Serviceman candidates ke liye kya lagega?","acceptedAnswer":{"@type":"Answer","text":"PwD candidates ko disability/PwD certificate (kuch jagah UDID card bhi) aur Ex-Serviceman candidates ko discharge book ya PPO aur ex-serviceman se sambandhit kagaz lag sakte hain. Asal shartein notification me di hoti hain, wahi final maanein."}},
+{"@type":"Question","name":"Kya ye checklist har bharti ke liye pakki hai?","acceptedAnswer":{"@type":"Answer","text":"Nahi, ye ek aam jaankari wali checklist hai taaki aap pehle se documents taiyaar rakh sakein. Har bharti ke documents, format aur size alag ho sakte hain, isliye form bharne se pehle official notification me pakka karein."}},
+{"@type":"Question","name":"Checklist ko print ya copy kaise karein?","acceptedAnswer":{"@type":"Answer","text":"Exam aur category chunne ke baad checklist ban jayegi. Taiyaar documents par tick karte jayein, progress percentage dikhta rahega. Print button se sirf checklist print hogi aur Copy button se poori list text me copy ho jayegi."}}
+]}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;color:#1c2430;line-height:1.65}
+header{background:#0b2a52;background:linear-gradient(90deg,#0b2a52,#0f766e);color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.3;margin:8px 0 12px}h2{font-size:21px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(11,42,82,.06)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+select{width:100%;padding:13px;font-size:17px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff}
+button{padding:12px 20px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:#0f766e;color:#fff;cursor:pointer;margin:10px 10px 0 0}
+button.secondary{background:#123a7a}
+.progressWrap{background:#e6ebf3;border-radius:999px;height:16px;overflow:hidden;margin:10px 0 4px}
+.progressBar{background:#0f766e;height:100%;width:0%;transition:width .25s}
+.checkItem{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px 14px;margin:10px 0}
+.checkItem input{width:22px;height:22px;margin-top:3px;flex:0 0 auto}
+.checkItem .docName{font-weight:700}
+.checkItem .docNote{color:#5a6577;font-size:14px}
+.checkItem.done .docName{text-decoration:line-through;color:#0f766e}
+.faq details{background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px 16px;margin:10px 0}
+.faq summary{font-weight:700;cursor:pointer}
+.note{background:#fff8e6;border:1px solid #ecd28a;border-radius:10px;padding:14px 16px}
+.links a{margin-right:14px}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:#5a6577;font-size:14px}
+@media(max-width:560px){h1{font-size:23px}button{width:100%;margin-right:0}}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%}
+  #printArea button{display:none}
+}
+</style>
+</head>
+<body>
+<header><a href="/">StudyGyaan</a></header>
+<main>
+<h1>Document Checklist Generator — Sarkari Form Ke Liye Documents Ki Checklist</h1>
+<p>Sarkari naukri ka form bharte samay sabse zyada pareshaani documents ko lekar hoti hai — photo ka size kitna ho, signature kitne KB ka ho, caste certificate lagega ya nahi, domicile chahiye ya nahi. Aakhri din pata chale ki ek kagaz kam hai to poora form atak jata hai. Isi liye ye <strong>Document Checklist Generator</strong> banaya gaya hai: aap bas apna <strong>exam type</strong> aur <strong>category</strong> chunein, aur aapke saamne un documents ki taiyaar list aa jayegi jo aam taur par us bharti me maange jate hain. Har document ke saath uska aam format, size aur KB ki jaankari bhi di gayi hai, taaki scan aur upload karne me galti na ho.</p>
+<p>Checklist banne ke baad jo document taiyaar ho jaye, us par tick karte jayein — upar progress percentage badhta dikhega, jisse pata chalega ki kitni taiyaari ho gayi aur kya bacha hai. List ko <strong>Print</strong> karke deewar par laga sakte hain ya <strong>Copy</strong> karke apne phone ke notes me rakh sakte hain. Dhyaan rahe, ye ek aam jaankari wali checklist hai: har bharti ke documents, unka format aur size thoda alag ho sakta hai, isliye form bharne se pehle <strong>official notification me pakka karein</strong> ki wahan kya maanga gaya hai.</p>
+
+<div class="card">
+<label for="exam">Exam type chunein</label>
+<select id="exam">
+<option value="ssc" selected>SSC (CGL, CHSL, MTS, GD aadi)</option>
+<option value="railway">Railway RRB (NTPC, Group D, ALP aadi)</option>
+<option value="ibps">IBPS / Bank (PO, Clerk, RRB aadi)</option>
+<option value="upsc">UPSC (Civil Services aadi)</option>
+<option value="police">Police / Defence</option>
+<option value="teaching">Teaching (CTET / TET / Shikshak bharti)</option>
+<option value="statepsc">State PSC</option>
+<option value="agniveer">Agniveer</option>
+</select>
+<label for="category">Apni category chunein</label>
+<select id="category">
+<option value="general" selected>General</option>
+<option value="obc">OBC</option>
+<option value="sc">SC</option>
+<option value="st">ST</option>
+<option value="ews">EWS</option>
+<option value="pwd">PwD (Divyang)</option>
+<option value="exserviceman">Ex-Serviceman</option>
+</select>
+<p>Category badalte hi us category ke extra documents — jaise caste certificate, EWS certificate, PwD certificate ya discharge book — checklist me apne aap jud jayenge.</p>
+</div>
+
+<div class="card" id="printArea">
+<h2 id="checklistTitle" style="margin-top:0">Aapki Document Checklist</h2>
+<div class="progressWrap"><div class="progressBar" id="progressBar"></div></div>
+<p id="progressText" aria-live="polite">0% taiyaar (0 documents tick hue)</p>
+<div id="checklist"></div>
+<button type="button" id="printBtn">Print Karein</button>
+<button type="button" id="copyBtn" class="secondary">Checklist Copy Karein</button>
+<p id="copyMsg" aria-live="polite"></p>
+</div>
+
+<h2>Kaise Use Karein</h2>
+<p>Pehla step: upar diye gaye option me apna exam type chunein — jaise SSC, Railway RRB, IBPS/Bank, UPSC, Police/Defence, Teaching CTET/TET, State PSC ya Agniveer. Dusra step: apni category chunein — General, OBC, SC, ST, EWS, PwD ya Ex-Serviceman. Category ke hisaab se jo extra document lagta hai, wo list me khud jud jayega, aapko alag se yaad rakhne ki zaroorat nahi padegi. Teesra step: list ke har document ko ek-ek karke taiyaar karein aur tick karte jayein; progress percentage dekh kar aapko pata chalta rahega ki kitna kaam ho gaya. Chautha step: chaaho to Print button se sirf checklist print kar lein, ya Copy button se poori list text me copy karke kahin bhi bhej ya save kar lein. Aakhri aur sabse zaroori step: form bharne se pehle us bharti ke official notification me ek baar pakka karein ki documents, photo-signature ka size aur KB wahan kya diya gaya hai, kyunki wahi final hota hai.</p>
+
+<h2>Photo, Signature Aur Documents Ke Aam Format</h2>
+<p>Aam taur par photo aur signature <strong>JPG/JPEG</strong> format me maange jate hain. Photo ka aam size lagbhag <strong>20 se 50 KB</strong> aur signature ka aam size lagbhag <strong>10 se 20 KB</strong> ke aas-paas hota hai, lekin ye sirf aam range hai — kuch bhartiyon me isse kam ya zyada bhi manga jata hai. Marksheet, certificate aur ID proof aam taur par saaf scan karke <strong>PDF ya JPG</strong> me upload hote hain, aur kai jagah ek file ki seema lagbhag 100 KB se 1 MB ke beech rakhi jati hai. Photo haal ka aur saaf background wala rakhein, signature safed kagaz par kaale ya neele pen se karke scan karein, aur har document ka naam samajh aane wala rakhein taaki upload ke samay galat file na chadh jaye. Ye saari jaankari aam anubhav par aadharit hai; pakka size, KB aur format hamesha notification me pakka karein.</p>
+
+<div class="note"><strong>Zaroori disclaimer:</strong> Ye checklist sirf aam jaankari ke liye hai taaki aap pehle se documents taiyaar rakh sakein. Har bharti ke documents, format, size aur KB alag ho sakte hain. Form bharne se pehle official notification me pakka karein — wahi jaankari final maani jayegi.</div>
+
+<h2>Aam Sawaal (FAQ)</h2>
+<div class="faq">
+<details><summary>Sarkari form bharne ke liye kaun se documents chahiye?</summary><p>Aam taur par passport size photo, signature, 10th aur 12th ki marksheet-certificate, graduation ki marksheet-degree (jahan maangi ho), ek ID proof aur category ke hisaab se caste, EWS ya PwD certificate chahiye hota hai. Pakki list hamesha us bharti ke official notification me dekhein.</p></details>
+<details><summary>Photo aur signature ka size aur KB kitna hona chahiye?</summary><p>Aam range me photo JPG format me lagbhag 20 se 50 KB aur signature lagbhag 10 se 20 KB manga jata hai, lekin har bharti ka size aur KB alag ho sakta hai. Upload karne se pehle notification me diya gaya pakka size aur KB zaroor check karein.</p></details>
+<details><summary>OBC, SC, ST aur EWS candidates ko kaun sa extra document chahiye?</summary><p>OBC candidates ko aam taur par OBC (Non-Creamy Layer) caste certificate, SC/ST candidates ko caste certificate aur EWS candidates ko EWS certificate chahiye hota hai. Certificate kis format me aur kitna purana chalega, ye notification me pakka karein.</p></details>
+<details><summary>PwD aur Ex-Serviceman candidates ke liye kya lagega?</summary><p>PwD candidates ko disability/PwD certificate (kuch jagah UDID card bhi) aur Ex-Serviceman candidates ko discharge book ya PPO aur ex-serviceman se sambandhit kagaz lag sakte hain. Asal shartein notification me di hoti hain, wahi final maanein.</p></details>
+<details><summary>Kya ye checklist har bharti ke liye pakki hai?</summary><p>Nahi, ye ek aam jaankari wali checklist hai taaki aap pehle se documents taiyaar rakh sakein. Har bharti ke documents, format aur size alag ho sakte hain, isliye form bharne se pehle official notification me pakka karein.</p></details>
+<details><summary>Checklist ko print ya copy kaise karein?</summary><p>Exam aur category chunne ke baad checklist ban jayegi. Taiyaar documents par tick karte jayein, progress percentage dikhta rahega. Print button se sirf checklist print hogi aur Copy button se poori list text me copy ho jayegi.</p></details>
+</div>
+
+<h2>StudyGyaan par aur kaam ki cheezein</h2>
+<p class="links">
+<a href="/">Home</a>
+<a href="/tools/">Saare Free Tools</a>
+<a href="/form-photo-pack/">Form Photo Pack</a>
+<a href="/eligibility-job-finder/">Eligibility Job Finder</a>
+<a href="/govt-jobs">Latest Govt Jobs</a>
+</p>
+</main>
+<footer>StudyGyaan — Sarkari Naukri, Mock Test aur Study Material. Ye checklist sirf aam jaankari ke liye hai; final documents official notification se hi pakka karein.</footer>
+<script>
+/*LOGIC_START*/
+var EXAM_NAMES={ssc:"SSC",railway:"Railway RRB",ibps:"IBPS / Bank",upsc:"UPSC",police:"Police / Defence",teaching:"Teaching (CTET/TET)",statepsc:"State PSC",agniveer:"Agniveer"};
+var CATEGORY_NAMES={general:"General",obc:"OBC",sc:"SC",st:"ST",ews:"EWS",pwd:"PwD",exserviceman:"Ex-Serviceman"};
+function getChecklist(exam,category){
+  var docs=[
+    {name:"Passport size photo (haal ka, saaf background)",note:"Aam format: JPG/JPEG, lagbhag 20-50 KB. Pakka size/KB notification me pakka karein."},
+    {name:"Signature (safed kagaz par karke scan kiya hua)",note:"Aam format: JPG/JPEG, lagbhag 10-20 KB. Pakka size/KB notification me pakka karein."},
+    {name:"ID proof (Aadhaar card / voter ID / PAN / driving licence me se jo maanga ho)",note:"Saaf scan, aam taur par PDF ya JPG. Kaun sa ID chalega, notification me pakka karein."},
+    {name:"10th ki marksheet aur certificate",note:"Saaf scan PDF/JPG rakhein. Janm tithi ka saboot bhi aam taur par yahi hota hai."}
+  ];
+  if(exam!=="agniveer"){
+    docs.push({name:"12th ki marksheet aur certificate",note:"Saaf scan PDF/JPG rakhein. Post ke hisaab se zaroorat badal sakti hai, notification me pakka karein."});
+  }else{
+    docs.push({name:"12th ki marksheet aur certificate (agar post ke liye maangi ho)",note:"Kuch trades/posts me 12th lagti hai. Notification me pakka karein."});
+  }
+  if(exam==="ibps"||exam==="upsc"||exam==="statepsc"||exam==="teaching"){
+    docs.push({name:"Graduation ki marksheet (saare saal/semester) aur degree certificate",note:"Saaf scan PDF/JPG rakhein. Provisional certificate chalega ya nahi, notification me pakka karein."});
+  }
+  if(exam==="ssc"){
+    docs.push({name:"Graduation ki marksheet aur degree (agar post ke liye graduation maanga ho)",note:"CGL jaisi posts me graduation lagta hai, MTS/GD me nahi. Notification me pakka karein."});
+    docs.push({name:"Left thumb impression / declaration (jahan maanga ho)",note:"Aam format JPG, chhota size manga jata hai. Notification me pakka karein."});
+  }
+  if(exam==="railway"){
+    docs.push({name:"ITI / Diploma certificate (agar post ke liye maanga ho)",note:"Technical posts me lagta hai. Notification me pakka karein."});
+    docs.push({name:"Graduation ki marksheet aur degree (agar post ke liye maanga ho)",note:"NTPC jaisi posts me lag sakta hai. Notification me pakka karein."});
+  }
+  if(exam==="ibps"){
+    docs.push({name:"Left thumb impression",note:"Aam format JPG, lagbhag 20-50 KB ke aas-paas manga jata hai. Notification me pakka karein."});
+    docs.push({name:"Haath se likhi hui declaration (diye gaye format me)",note:"Aam format JPG, lagbhag 50-100 KB ke aas-paas. Declaration ka text notification me diya hota hai, wahi likhein."});
+  }
+  if(exam==="upsc"){
+    docs.push({name:"Photo ID card ki scan copy (jo ID form me bhara ho, wahi)",note:"Exam hall me wahi asal ID le jana hota hai. Notification me pakka karein."});
+  }
+  if(exam==="police"){
+    docs.push({name:"Domicile / niwas praman patra (jahan maanga ho)",note:"Rajya police bharti me aam taur par lagta hai. Notification me pakka karein."});
+    docs.push({name:"Character certificate (jahan maanga ho)",note:"Kuch bhartiyon me baad ke stage par lagta hai. Notification me pakka karein."});
+  }
+  if(exam==="teaching"){
+    docs.push({name:"B.Ed / D.El.Ed (BTC) ki marksheet aur certificate (jo course post ke liye maanga ho)",note:"Saaf scan PDF/JPG rakhein. Notification me pakka karein."});
+    docs.push({name:"CTET / State TET ka certificate aur marksheet (jahan maanga ho)",note:"Shikshak bharti me aam taur par lagta hai. Notification me pakka karein."});
+    docs.push({name:"Domicile / niwas praman patra (jahan maanga ho)",note:"Rajya ki shikshak bharti me lag sakta hai. Notification me pakka karein."});
+  }
+  if(exam==="statepsc"){
+    docs.push({name:"Domicile / niwas praman patra (jahan maanga ho)",note:"Rajya ke laabh ke liye aam taur par lagta hai. Notification me pakka karein."});
+  }
+  if(exam==="agniveer"){
+    docs.push({name:"Domicile / niwas praman patra",note:"Aam taur par lagta hai. Notification/rally jaankari me pakka karein."});
+    docs.push({name:"Character certificate aur unmarried certificate (jahan maange ho)",note:"Rally/document stage par lag sakte hain. Notification me pakka karein."});
+  }
+  if(category==="obc"){
+    docs.push({name:"OBC caste certificate (Non-Creamy Layer)",note:"Kendriya format chalega ya rajya format, aur certificate kitna purana chalega — notification me pakka karein."});
+  }
+  if(category==="sc"||category==="st"){
+    docs.push({name:"Caste certificate ("+CATEGORY_NAMES[category]+")",note:"Saksham adhikari dwara jaari certificate rakhein. Format notification me pakka karein."});
+  }
+  if(category==="ews"){
+    docs.push({name:"EWS certificate (Income and Asset Certificate)",note:"Aam taur par vartaman vitt varsh ka manga jata hai. Notification me pakka karein."});
+  }
+  if(category==="pwd"){
+    docs.push({name:"PwD / disability certificate (UDID card jahan maanga ho)",note:"Divyangta ka pratishat certificate me saaf dikhna chahiye. Notification me pakka karein."});
+  }
+  if(category==="exserviceman"){
+    docs.push({name:"Discharge book / discharge certificate",note:"Seva se sambandhit jaankari isme hoti hai. Notification me pakka karein."});
+    docs.push({name:"PPO (Pension Payment Order) / ex-serviceman certificate (jahan maanga ho)",note:"Kuch bhartiyon me dono me se ek lagta hai. Notification me pakka karein."});
+  }
+  return docs;
+}
+function checklistProgress(total,ticked){
+  if(!total)return 0;
+  return Math.round((ticked/total)*100);
+}
+/*LOGIC_END*/
+(function(){
+  var examEl=document.getElementById('exam'),catEl=document.getElementById('category'),
+      listEl=document.getElementById('checklist'),titleEl=document.getElementById('checklistTitle'),
+      barEl=document.getElementById('progressBar'),progEl=document.getElementById('progressText'),
+      copyMsg=document.getElementById('copyMsg');
+  var currentDocs=[];
+  function updateProgress(){
+    var boxes=listEl.querySelectorAll('input[type=checkbox]'),ticked=0;
+    boxes.forEach(function(b){if(b.checked)ticked++;b.closest('.checkItem').classList.toggle('done',b.checked);});
+    var pct=checklistProgress(boxes.length,ticked);
+    barEl.style.width=pct+'%';
+    progEl.textContent=pct+'% taiyaar ('+ticked+'/'+boxes.length+' documents tick hue)';
+  }
+  function render(){
+    currentDocs=getChecklist(examEl.value,catEl.value);
+    titleEl.textContent='Document Checklist — '+EXAM_NAMES[examEl.value]+' ('+CATEGORY_NAMES[catEl.value]+')';
+    listEl.innerHTML='';
+    currentDocs.forEach(function(doc,i){
+      var wrap=document.createElement('div');wrap.className='checkItem';
+      var cb=document.createElement('input');cb.type='checkbox';cb.id='doc'+i;
+      cb.addEventListener('change',updateProgress);
+      var label=document.createElement('label');label.htmlFor='doc'+i;label.style.margin='0';
+      var name=document.createElement('span');name.className='docName';name.textContent=doc.name;
+      var note=document.createElement('div');note.className='docNote';note.textContent=doc.note;
+      label.appendChild(name);label.appendChild(note);
+      wrap.appendChild(cb);wrap.appendChild(label);
+      listEl.appendChild(wrap);
+    });
+    copyMsg.textContent='';
+    updateProgress();
+  }
+  examEl.addEventListener('change',render);
+  catEl.addEventListener('change',render);
+  document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    var boxes=listEl.querySelectorAll('input[type=checkbox]');
+    var lines=[titleEl.textContent,''];
+    currentDocs.forEach(function(doc,i){
+      lines.push((boxes[i]&&boxes[i].checked?'[x] ':'[ ] ')+doc.name+' — '+doc.note);
+    });
+    lines.push('','Note: Ye aam jaankari hai, final documents official notification me pakka karein. — StudyGyaan');
+    var text=lines.join('\n');
+    function done(){copyMsg.textContent='Checklist copy ho gayi hai. Kahin bhi paste kar sakte hain.';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback();});
+    }else{fallback();}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+      ta.select();try{document.execCommand('copy');done();}catch(e){copyMsg.textContent='Copy nahi ho paya, list ko select karke manually copy karein.';}
+      document.body.removeChild(ta);
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

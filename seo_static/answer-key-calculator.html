@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer Key Marks Calculator — Apne Marks Nikalein</title>
+<meta name="description" content="Answer key se apne marks nikalein — SSC CGL, CHSL, GD, RRB NTPC, IBPS Clerk preset ke saath. Negative marking, percentage aur accuracy turant. Free tool.">
+<link rel="canonical" href="https://studygyaan.in/answer-key-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Answer Key Marks Calculator — Negative Marking ke Saath Marks Nikalein">
+<meta property="og:description" content="Sahi/galat count daalein ya apne jawab aur answer key paste karein — kul marks, percentage aur accuracy turant milegi.">
+<meta property="og:url" content="https://studygyaan.in/answer-key-calculator/">
+<meta property="og:image" content="https://studygyaan.in/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Answer key se marks kaise nikalein?","acceptedAnswer":{"@type":"Answer","text":"Apne jawabon ko official answer key se milaiye. Sahi jawabon ki sankhya ko per-question marks se guna karein, phir galat jawabon par lagne wali negative marking ghata dein. Is calculator me exam preset chun kar sahi/galat count daal dein, ya apne jawab aur answer key paste kar dein — marks khud nikal aayenge."}},
+{"@type":"Question","name":"SSC CGL Tier-1 me negative marking kitni hoti hai?","acceptedAnswer":{"@type":"Answer","text":"SSC CGL Tier-1 me 100 sawal hote hain, har sahi jawab par 2 marks milte hain aur har galat jawab par 0.5 mark kat-ta hai. Kul marks 200 hote hain. Pattern badal sakta hai, isliye apne saal ke notification me pakka karein."}},
+{"@type":"Question","name":"Accuracy ka matlab kya hai?","acceptedAnswer":{"@type":"Answer","text":"Accuracy batati hai ki aapne jitne sawal attempt kiye, unme se kitne percent sahi hue. Formula: sahi ÷ (sahi + galat) × 100. Zyada accuracy ka matlab hai kam negative marking aur behtar score."}},
+{"@type":"Question","name":"Answer key paste karne ka format kya hai?","acceptedAnswer":{"@type":"Answer","text":"Apne jawab A B C D ke kram me likhein — jaise ABCDAB-DBCA. Beech me space ya comma chalega, chhode hue sawal ke liye - (dash) likhein. Usi format me official answer key dusre box me paste karein. Tool dono ko mila kar sahi, galat aur chhode hue sawal khud gin lega."}},
+{"@type":"Question","name":"Kya ye marks final result wale marks honge?","acceptedAnswer":{"@type":"Answer","text":"Zaroori nahi. SSC aur RRB jaise exams me normalization lagta hai, jisse final marks aapke raw marks se upar-neeche ho sakte hain. Answer key par objection ke baad kuch jawab bhi badal sakte hain. Isliye ye sirf ek andaaz hai."}},
+{"@type":"Question","name":"Normalized marks kaise nikalte hain?","acceptedAnswer":{"@type":"Answer","text":"Jab exam kai shifts me hota hai, to mushkil shift walon ko fayda dene ke liye marks ko ek formula se adjust kiya jata hai — isi ko normalization kehte hain. Apne normalized marks ka andaaz lagane ke liye StudyGyaan ka Normalized Marks Calculator use karein."}}
+]}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;color:#1c2430;line-height:1.65}
+header{background:#123a7a;color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.3;margin:8px 0 12px}h2{font-size:21px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(18,58,122,.06)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px;font-size:17px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff;font-family:inherit}
+textarea{min-height:84px;letter-spacing:2px;text-transform:uppercase}
+.row{display:flex;gap:12px}.row>div{flex:1}
+button{margin-top:18px;width:100%;padding:14px;font-size:18px;font-weight:700;color:#fff;background:#0e7c7b;border:0;border-radius:10px;cursor:pointer}
+button:active{background:#0a5f5e}
+.tabs{display:flex;gap:10px;margin-top:16px}
+.tabs button{margin-top:0;background:#eaf2ff;color:#123a7a;border:1.5px solid #123a7a;font-size:16px;padding:11px}
+.tabs button.active{background:#123a7a;color:#fff}
+.result{margin-top:18px;background:#eaf2ff;border:1.5px solid #123a7a;border-radius:12px;padding:16px;text-align:center}
+.result .big{font-size:36px;font-weight:800;color:#123a7a}
+.result .grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.result .cell{background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:10px 16px;min-width:110px}
+.result .cell b{display:block;font-size:20px;color:#0e7c7b}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #dfe4ee;padding:9px 12px;text-align:left}th{background:#123a7a;color:#fff}
+.faq details{background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px 16px;margin:10px 0}
+.faq summary{font-weight:700;cursor:pointer}
+.note{background:#fff8e6;border:1px solid #ecd28a;border-radius:10px;padding:14px 16px}
+.links a{margin-right:14px}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:#5a6577;font-size:14px}
+@media(max-width:560px){h1{font-size:23px}.result .big{font-size:30px}.row{flex-direction:column;gap:0}}
+</style>
+</head>
+<body>
+<header><a href="https://studygyaan.in/">StudyGyaan</a></header>
+<main>
+<h1>Answer Key Marks Calculator — Apne Marks Turant Nikalein</h1>
+<p>Exam dekar aaye aur official <strong>answer key</strong> aa gayi? Ab sabse bada sawaal — <strong>mere kitne marks bane?</strong> Negative marking ki ganana haath se karne me galti aam hai. Ye <strong>Answer Key Marks Calculator</strong> aapke liye wahi kaam turant aur sahi tareeke se karta hai. Apna exam preset chunein — <strong>SSC CGL/CHSL Tier-1, SSC GD, RRB NTPC ya IBPS Clerk Prelims</strong> — phir do tareekon me se koi ek use karein: ya to sahi, galat aur chhode hue sawalon ki sankhya daal dein, ya apne jawab aur answer key dono paste kar dein, tool khud mila kar gin lega. Result me kul marks, percentage, accuracy aur sahi/galat/chhode ki poori detail milegi. उत्तर कुंजी से अंक निकालना अब मिनटों का काम है।</p>
+
+<div class="card">
+<label for="preset">Apna Exam Chunein</label>
+<select id="preset">
+<option value="ssc-cgl" selected>SSC CGL / CHSL Tier-1 — 100 Sawal, +2 / −0.5</option>
+<option value="ssc-gd">SSC GD — 80 Sawal, +2 / −0.25</option>
+<option value="rrb-ntpc">RRB NTPC — 100 Sawal, +1 / −0.33</option>
+<option value="ibps-clerk">IBPS Clerk Prelims — 100 Sawal, +1 / −0.25</option>
+<option value="custom">Custom — apna pattern khud daalein</option>
+</select>
+<div class="row">
+<div><label for="totalQ">Kul Sawal</label><input id="totalQ" type="number" min="1" value="100"></div>
+<div><label for="marksCorrect">Sahi Jawab par Marks (+)</label><input id="marksCorrect" type="number" min="0" step="0.01" value="2"></div>
+<div><label for="marksWrong">Galat par Negative (−)</label><input id="marksWrong" type="number" min="0" step="0.01" value="0.5"></div>
+</div>
+
+<div class="tabs">
+<button type="button" id="tabCount" class="active">Tareeka 1: Count Daalein</button>
+<button type="button" id="tabPaste">Tareeka 2: Answer Key Paste Karein</button>
+</div>
+
+<div id="paneCount">
+<div class="row">
+<div><label for="correct">Sahi Jawab</label><input id="correct" type="number" min="0" placeholder="Jaise: 72"></div>
+<div><label for="wrong">Galat Jawab</label><input id="wrong" type="number" min="0" placeholder="Jaise: 18"></div>
+<div><label for="skipped">Chhode Hue Sawal</label><input id="skipped" type="number" min="0" placeholder="Jaise: 10"></div>
+</div>
+</div>
+
+<div id="panePaste" hidden>
+<label for="myAnswers">Apne Jawab (A B C D kram me, chhoda sawal = −)</label>
+<textarea id="myAnswers" placeholder="Jaise: ABCDAB-DBCA CDAB..."></textarea>
+<label for="answerKey">Official Answer Key (usi format me)</label>
+<textarea id="answerKey" placeholder="Jaise: ABBDABAD BCA..."></textarea>
+<p style="margin:8px 0 0;color:#45526a;font-size:15px">Space aur comma chalega. Chhode hue sawal ke liye dash (−) likhein. Dono ki lambai barabar honi chahiye.</p>
+</div>
+
+<button id="calcBtn" type="button">Mere Marks Nikalo</button>
+<div class="result" id="result" aria-live="polite">
+<div id="resultText">Exam chun kar sahi/galat daalein, ya answer key paste karein — marks yahan dikhenge.</div>
+<div class="big" id="resultBig">—</div>
+<div class="grid" id="resultGrid"></div>
+</div>
+</div>
+
+<h2>Kaise Use Karein</h2>
+<p><strong>Tareeka 1 — Count daalein:</strong> Agar aapne answer key se mila kar sahi aur galat jawab gin liye hain, to bas woh sankhya daal dein. Chhode hue sawal khaali chhodenge to tool kul sawalon me se baaki ko chhoda hua maan lega. <strong>Tareeka 2 — Paste karein:</strong> Apne jawab pehle box me aur official answer key dusre box me A B C D ke kram me paste karein. Beech me space ya comma ho to bhi chalega, aur jo sawal chhoda tha uske liye dash (−) likhein. Tool dono ko ek-ek karke milayega aur sahi, galat, chhode hue sawal khud gin kar marks nikal dega — haath se ginne ki galti khatm. Agar aapke exam ka pattern preset me nahi hai to <strong>Custom</strong> chun kar kul sawal, sahi jawab ke marks aur negative marking khud daal dein.</p>
+<p>Result me chaar cheezein milti hain: <strong>kul marks</strong> (negative marking ghata kar), <strong>percentage</strong>, <strong>accuracy</strong> — matlab jitne sawal attempt kiye unme se kitne percent sahi hue — aur sahi/galat/chhode ki sankhya. Accuracy zyada hona achhi baat hai: 90% se upar accuracy matlab aap andaze kam lagate hain aur negative marking aapka score zyada nahi khaati. Agle mock test me accuracy sudharne par dhyaan dein, marks apne aap badhenge.</p>
+
+<h2>Exam Pattern Ek Nazar Me</h2>
+<table>
+<tr><th>Exam</th><th>Kul Sawal</th><th>Sahi par</th><th>Galat par</th><th>Kul Marks</th></tr>
+<tr><td>SSC CGL / CHSL Tier-1</td><td>100</td><td>+2</td><td>−0.5</td><td>200</td></tr>
+<tr><td>SSC GD</td><td>80</td><td>+2</td><td>−0.25</td><td>160</td></tr>
+<tr><td>RRB NTPC</td><td>100</td><td>+1</td><td>−0.33</td><td>100</td></tr>
+<tr><td>IBPS Clerk Prelims</td><td>100</td><td>+1</td><td>−0.25</td><td>100</td></tr>
+</table>
+<p>Example samjhein: SSC CGL me 72 sahi, 18 galat aur 10 chhode hue sawal hon to marks = 72×2 − 18×0.5 = 144 − 9 = <strong>135 marks</strong> (200 me se), percentage 67.5% aur accuracy 80%. Yahi ganana calculator turant kar deta hai.</p>
+
+<div class="note"><strong>Pattern disclaimer:</strong> Upar diya pattern aam taur par chalne wala hai, lekin exam body har saal pattern, sawalon ki sankhya ya negative marking badal sakti hai. Apne saal ke <strong>official notification me pattern pakka karein</strong>. Aur yaad rakhein — SSC, RRB jaise kai shifts wale exams me <strong>normalization</strong> lagta hai, isliye final marks in raw marks se upar-neeche ho sakte hain. Normalized marks ka andaaz lagane ke liye hamara <a href="https://studygyaan.in/normalized-marks-calculator/">Normalized Marks Calculator</a> use karein. Answer key par objection ke baad kuch jawab badal bhi sakte hain.</div>
+
+<h2>Aam Sawaal (FAQ)</h2>
+<div class="faq">
+<details><summary>Answer key se marks kaise nikalein?</summary><p>Apne jawabon ko official answer key se milaiye. Sahi jawabon ki sankhya ko per-question marks se guna karein, phir galat jawabon par lagne wali negative marking ghata dein. Is calculator me exam preset chun kar sahi/galat count daal dein, ya apne jawab aur answer key paste kar dein — marks khud nikal aayenge.</p></details>
+<details><summary>SSC CGL Tier-1 me negative marking kitni hoti hai?</summary><p>SSC CGL Tier-1 me 100 sawal hote hain, har sahi jawab par 2 marks milte hain aur har galat jawab par 0.5 mark kat-ta hai. Kul marks 200 hote hain. Pattern badal sakta hai, isliye apne saal ke notification me pakka karein.</p></details>
+<details><summary>Accuracy ka matlab kya hai?</summary><p>Accuracy batati hai ki aapne jitne sawal attempt kiye, unme se kitne percent sahi hue. Formula: sahi ÷ (sahi + galat) × 100. Zyada accuracy ka matlab hai kam negative marking aur behtar score.</p></details>
+<details><summary>Answer key paste karne ka format kya hai?</summary><p>Apne jawab A B C D ke kram me likhein — jaise ABCDAB-DBCA. Beech me space ya comma chalega, chhode hue sawal ke liye - (dash) likhein. Usi format me official answer key dusre box me paste karein. Tool dono ko mila kar sahi, galat aur chhode hue sawal khud gin lega.</p></details>
+<details><summary>Kya ye marks final result wale marks honge?</summary><p>Zaroori nahi. SSC aur RRB jaise exams me normalization lagta hai, jisse final marks aapke raw marks se upar-neeche ho sakte hain. Answer key par objection ke baad kuch jawab bhi badal sakte hain. Isliye ye sirf ek andaaz hai.</p></details>
+<details><summary>Normalized marks kaise nikalte hain?</summary><p>Jab exam kai shifts me hota hai, to mushkil shift walon ko fayda dene ke liye marks ko ek formula se adjust kiya jata hai — isi ko normalization kehte hain. Apne normalized marks ka andaaz lagane ke liye StudyGyaan ka <a href="https://studygyaan.in/normalized-marks-calculator/">Normalized Marks Calculator</a> use karein.</p></details>
+</div>
+
+<h2>StudyGyaan par aur kaam ki cheezein</h2>
+<p class="links">
+<a href="https://studygyaan.in/">Home</a>
+<a href="https://studygyaan.in/tools/">Saare Free Tools</a>
+<a href="https://studygyaan.in/govt-jobs">Latest Govt Jobs</a>
+<a href="https://studygyaan.in/test">Free Mock Tests</a>
+<a href="https://studygyaan.in/normalized-marks-calculator/">Normalized Marks Calculator</a>
+<a href="https://studygyaan.in/eligibility-job-finder/">Eligibility Job Finder</a>
+<a href="https://studygyaan.in/age-relaxation-checker/">Age Relaxation Checker</a>
+</p>
+</main>
+<footer>StudyGyaan — Sarkari Naukri, Mock Test aur Study Material. Ye calculator sirf andaaz ke liye hai; final marks exam body ke result se hi pakka honge.</footer>
+<script>
+// CORE-START
+var PRESETS={
+  'ssc-cgl':{label:'SSC CGL / CHSL Tier-1',total:100,marksCorrect:2,marksWrong:0.5},
+  'ssc-gd':{label:'SSC GD',total:80,marksCorrect:2,marksWrong:0.25},
+  'rrb-ntpc':{label:'RRB NTPC',total:100,marksCorrect:1,marksWrong:0.33},
+  'ibps-clerk':{label:'IBPS Clerk Prelims',total:100,marksCorrect:1,marksWrong:0.25}
+};
+function parseAnswers(str){
+  if(str==null)return [];
+  var tokens=String(str).toUpperCase().split(/[\s,;]+/);
+  var out=[];
+  tokens.forEach(function(tok){
+    if(!tok)return;
+    tok=tok.replace(/^\d+[.)\-:]?/,'');
+    for(var i=0;i<tok.length;i++){
+      var c=tok[i];
+      if(c==='A'||c==='B'||c==='C'||c==='D')out.push(c);
+      else if(c==='-'||c==='X'||c==='*')out.push('-');
+    }
+  });
+  return out;
+}
+function compareAnswers(mine,key){
+  var n=Math.min(mine.length,key.length);
+  var correct=0,wrong=0,skipped=0;
+  for(var i=0;i<n;i++){
+    if(mine[i]==='-'||key[i]==='-')skipped++;
+    else if(mine[i]===key[i])correct++;
+    else wrong++;
+  }
+  return {correct:correct,wrong:wrong,skipped:skipped,compared:n,
+    mineLength:mine.length,keyLength:key.length};
+}
+function calcMarks(o){
+  var total=o.total,correct=o.correct,wrong=o.wrong;
+  var skipped=(o.skipped==null||o.skipped==='')?Math.max(0,total-correct-wrong):o.skipped;
+  if(!(total>0))return {error:'Kul sawalon ki sankhya sahi daalein.'};
+  if(correct<0||wrong<0||skipped<0)return {error:'Sankhya negative nahi ho sakti.'};
+  if(correct+wrong+skipped>total)return {error:'Sahi + galat + chhode hue sawal kul sawalon ('+total+') se zyada ho gaye hain. Sankhya dobara check karein.'};
+  var maxMarks=total*o.marksCorrect;
+  var marks=correct*o.marksCorrect-wrong*o.marksWrong;
+  var attempted=correct+wrong;
+  return {total:total,correct:correct,wrong:wrong,skipped:skipped,attempted:attempted,
+    marks:Math.round(marks*100)/100,maxMarks:maxMarks,
+    percentage:maxMarks?Math.round((marks/maxMarks)*10000)/100:0,
+    accuracy:attempted?Math.round((correct/attempted)*10000)/100:0};
+}
+// CORE-END
+(function(){
+  var preset=document.getElementById('preset'),
+      totalQ=document.getElementById('totalQ'),
+      marksCorrect=document.getElementById('marksCorrect'),
+      marksWrong=document.getElementById('marksWrong'),
+      tabCount=document.getElementById('tabCount'),
+      tabPaste=document.getElementById('tabPaste'),
+      paneCount=document.getElementById('paneCount'),
+      panePaste=document.getElementById('panePaste'),
+      resultText=document.getElementById('resultText'),
+      resultBig=document.getElementById('resultBig'),
+      resultGrid=document.getElementById('resultGrid');
+  var mode='count';
+  function setMode(m){
+    mode=m;
+    tabCount.classList.toggle('active',m==='count');
+    tabPaste.classList.toggle('active',m==='paste');
+    paneCount.hidden=(m!=='count');
+    panePaste.hidden=(m!=='paste');
+  }
+  tabCount.addEventListener('click',function(){setMode('count');});
+  tabPaste.addEventListener('click',function(){setMode('paste');});
+  preset.addEventListener('change',function(){
+    var p=PRESETS[preset.value];
+    var lock=!!p;
+    if(p){totalQ.value=p.total;marksCorrect.value=p.marksCorrect;marksWrong.value=p.marksWrong;}
+    [totalQ,marksCorrect,marksWrong].forEach(function(el){el.disabled=lock;});
+  });
+  preset.dispatchEvent(new Event('change'));
+  function fmt(n){return (Math.round(n*100)/100).toString();}
+  function showError(msg){
+    resultText.textContent=msg;resultBig.textContent='—';resultGrid.innerHTML='';
+  }
+  document.getElementById('calcBtn').addEventListener('click',function(){
+    var total=parseInt(totalQ.value,10),
+        mc=parseFloat(marksCorrect.value),
+        mw=parseFloat(marksWrong.value);
+    if(!(total>0)||isNaN(mc)||isNaN(mw)){showError('Kul sawal aur marking pattern sahi daalein.');return;}
+    var counts,note='';
+    if(mode==='count'){
+      var c=document.getElementById('correct').value,
+          w=document.getElementById('wrong').value,
+          s=document.getElementById('skipped').value;
+      if(c===''&&w===''){showError('Sahi aur galat jawabon ki sankhya daalein.');return;}
+      counts={correct:parseInt(c,10)||0,wrong:parseInt(w,10)||0,
+        skipped:(s===''?null:parseInt(s,10)||0)};
+    }else{
+      var mine=parseAnswers(document.getElementById('myAnswers').value);
+      var key=parseAnswers(document.getElementById('answerKey').value);
+      if(!mine.length||!key.length){showError('Apne jawab aur answer key dono paste karein (A B C D kram me).');return;}
+      var cmp=compareAnswers(mine,key);
+      counts={correct:cmp.correct,wrong:cmp.wrong,skipped:cmp.skipped};
+      total=cmp.compared;
+      if(cmp.mineLength!==cmp.keyLength){
+        note=' Dhyaan dein: aapke jawab '+cmp.mineLength+' aur answer key '+cmp.keyLength
+          +' sawalon ki hai — pehle '+cmp.compared+' sawal mila kar hisaab lagaya gaya hai.';
+      }
+    }
+    var r=calcMarks({total:total,correct:counts.correct,wrong:counts.wrong,
+      skipped:counts.skipped,marksCorrect:mc,marksWrong:mw});
+    if(r.error){showError(r.error);return;}
+    resultText.textContent='Aapke kul marks (negative marking ghata kar):'+note;
+    resultBig.textContent=fmt(r.marks)+' / '+fmt(r.maxMarks);
+    resultGrid.innerHTML=
+      '<div class="cell">Percentage<b>'+fmt(r.percentage)+'%</b></div>'
+      +'<div class="cell">Accuracy<b>'+fmt(r.accuracy)+'%</b></div>'
+      +'<div class="cell">Sahi<b>'+r.correct+'</b></div>'
+      +'<div class="cell">Galat<b>'+r.wrong+'</b></div>'
+      +'<div class="cell">Chhode Hue<b>'+r.skipped+'</b></div>';
+  });
+})();
+</script>
+</body>
+</html>

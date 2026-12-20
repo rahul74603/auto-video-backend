@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacancy vs Competition Calculator — Seat Par Kitne Log</title>
+<meta name="description" content="Vacancy vs Competition Calculator: kul vacancy aur applicants se jaanein ek seat ke peeche kitne log hain aur selection chance ka andaaz kitna hai.">
+<link rel="canonical" href="https://studygyaan.in/vacancy-competition-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vacancy vs Competition Calculator — Seat Par Kitne Log">
+<meta property="og:description" content="Kul vacancy aur andaaz applicants daalein aur jaanein ek seat ke peeche kitne log hain, selection chance ka andaaz kitna hai.">
+<meta property="og:url" content="https://studygyaan.in/vacancy-competition-calculator/">
+<meta property="og:image" content="https://studygyaan.in/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Ek seat ke peeche kitne log hain, ye kaise nikalein?","acceptedAnswer":{"@type":"Answer","text":"Kul applicants ko kul vacancy se bhaag (divide) kar dijiye. Udahaaran ke liye, agar 10 lakh applicants aur 10,000 vacancy hain to 10,00,000 ÷ 10,000 = 100, matlab ek seat ke peeche andaaz 100 log."}},
+{"@type":"Question","name":"Selection chance percentage ka andaaz kaise banta hai?","acceptedAnswer":{"@type":"Answer","text":"Selection chance ka andaaz = (kul vacancy ÷ kul applicants) × 100. Udahaaran ke liye 10,000 vacancy aur 10 lakh applicants par ye 1% banta hai. Ye sirf ankdo ka andaaz hai, asal selection aapki taiyaari aur cutoff par nirbhar karta hai."}},
+{"@type":"Question","name":"Applicants lakh me kaise daalein?","acceptedAnswer":{"@type":"Answer","text":"Calculator me applicants ke saath lakh wala option diya hai. Agar andaaz 25 lakh applicants hain to 25 likh kar lakh wala option chunein, calculator use 25,00,000 me badal lega. Chaaho to kul sankhya bhi seedha daal sakte hain."}},
+{"@type":"Question","name":"Apni category ki vacancy daalne se kya fayda hai?","acceptedAnswer":{"@type":"Answer","text":"Category ki vacancy daalne se pata chalta hai ki kul seat me aapki category ka hissa kitne pratishat hai. Agar category ke andaaz applicants bhi daalein to category ke andar ek seat ke peeche kitne log hain, ye bhi nikal aata hai."}},
+{"@type":"Question","name":"Kya zyada competition ka matlab hai ki form bharna bekaar hai?","acceptedAnswer":{"@type":"Answer","text":"Bilkul nahi. Ye calculator sirf ankdo ka andaaz deta hai. Asal me bahut se applicants taiyaari ke bina form bharte hain, aur selection hamesha cutoff aur aapki taiyaari par hota hai. Ankde dekh kar darne ke bajaye unhe taiyaari ki yojana banane me use karein."}},
+{"@type":"Question","name":"Kya ye calculator asal applicants ki sankhya batata hai?","acceptedAnswer":{"@type":"Answer","text":"Nahi, applicants ki sankhya aapko andaaz se daalni hoti hai, kyunki asal sankhya aam taur par bharti poori hone ke baad hi pata chalti hai. Isliye result ko sirf ek andaaz maanein, pakka ankda nahi."}}
+]}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;color:#1c2430;line-height:1.65}
+header{background:#0b2a52;background:linear-gradient(90deg,#0b2a52,#0f766e);color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.3;margin:8px 0 12px}h2{font-size:21px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(11,42,82,.06)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:13px;font-size:17px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.result{margin-top:18px;background:#eaf2ff;border:1.5px solid #123a7a;border-radius:12px;padding:16px;text-align:center}
+.result .big{font-size:32px;font-weight:800;color:#123a7a}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.stat{flex:1 1 150px;background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px;text-align:center}
+.stat .num{font-size:22px;font-weight:800;color:#0f766e}
+.barWrap{background:#e6ebf3;border-radius:999px;height:18px;overflow:hidden;margin:8px 0 2px}
+.bar{background:#0f766e;height:100%;width:0%;transition:width .25s}
+.bar.hot{background:#c2410c}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #dfe4ee;padding:9px 12px;text-align:left}th{background:#123a7a;color:#fff}
+.faq details{background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px 16px;margin:10px 0}
+.faq summary{font-weight:700;cursor:pointer}
+.note{background:#fff8e6;border:1px solid #ecd28a;border-radius:10px;padding:14px 16px}
+.links a{margin-right:14px}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:#5a6577;font-size:14px}
+@media(max-width:560px){h1{font-size:23px}.result .big{font-size:26px}.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><a href="/">StudyGyaan</a></header>
+<main>
+<h1>Vacancy vs Competition Calculator — Ek Seat Ke Peeche Kitne Log?</h1>
+<p>Har sarkari bharti me ye sawaal sabke mann me aata hai — <strong>vacancy kitni hai aur uske peeche kitne log hain?</strong> Koi bharti 500 seat par 20 lakh form bharwa leti hai, to koi 50,000 seat par bhi utne hi applicants le aati hai. Sirf vacancy dekh kar competition ka andaaz nahi lagta; asal tasveer tab banti hai jab vacancy aur applicants ko aamne-saamne rakha jaye. Ye <strong>Vacancy vs Competition Calculator</strong> wahi kaam karta hai: aap kul vacancy aur andaaz applicants daalein, aur turant pata chalega ki <strong>ek seat ke peeche andaaz kitne log hain</strong>, <strong>selection chance ka andaaz kitne pratishat hai</strong>, aur <strong>har 1 lakh applicants par kitni seat</strong> padti hai.</p>
+<p>Applicants ki sankhya aap lakh me bhi daal sakte hain, kyunki khabron me aksar "25 lakh form bhare gaye" jaisi jaankari milti hai. Agar aap chaaho to apni category ki vacancy bhi daal sakte hain, jisse pata chalega ki kul seat me aapki category ka hissa kitna hai; category ke andaaz applicants bhi daal dein to category ke andar ka competition bhi nikal aayega. Ek baat hamesha yaad rakhein: ye sirf ankdo ka andaaz hai. Asal competition cutoff aur aapki taiyaari par hota hai, isliye in ankdo ko darne ke liye nahi, taiyaari ki sahi yojana banane ke liye use karein.</p>
+
+<div class="card">
+<label for="vacancy">Kul vacancy (seat) kitni hai?</label>
+<input id="vacancy" type="number" inputmode="numeric" min="1" placeholder="Jaise: 10000">
+<label for="applicants">Andaaz applicants kitne hain?</label>
+<div class="row">
+<input id="applicants" type="number" inputmode="decimal" min="0" placeholder="Jaise: 25">
+<select id="applicantUnit" aria-label="Applicants ki ikai">
+<option value="lakh" selected>Lakh me (25 = 25 lakh)</option>
+<option value="total">Kul sankhya me</option>
+</select>
+</div>
+<label for="catVacancy">Apni category ki vacancy (optional)</label>
+<input id="catVacancy" type="number" inputmode="numeric" min="0" placeholder="Jaise: 2700 — khaali chhod sakte hain">
+<label for="catApplicants">Apni category ke andaaz applicants, lakh me (optional)</label>
+<input id="catApplicants" type="number" inputmode="decimal" min="0" placeholder="Jaise: 6 — khaali chhod sakte hain">
+<div class="result" aria-live="polite">
+<div id="resultText">Vacancy aur applicants daalte hi result yahan dikhega.</div>
+<div class="big" id="resultBig">—</div>
+<div class="stats">
+<div class="stat"><div class="num" id="statChance">—</div><div>Selection chance ka andaaz</div></div>
+<div class="stat"><div class="num" id="statPerLakh">—</div><div>Har 1 lakh applicants par seat</div></div>
+<div class="stat"><div class="num" id="statCat">—</div><div id="statCatLabel">Category ki jaankari</div></div>
+</div>
+<p style="text-align:left;margin:16px 0 0"><strong>Competition ki teevrata (andaaz):</strong> <span id="barLabel">—</span></p>
+<div class="barWrap"><div class="bar" id="compBar"></div></div>
+<p style="text-align:left;font-size:14px;color:#5a6577;margin:4px 0 0">Bar jitna lamba aur laal, ek seat ke peeche utne zyada log — ye sirf tulna ke liye ek andaaz hai.</p>
+</div>
+</div>
+
+<h2>Kaise Use Karein</h2>
+<p>Pehla step: bharti ki kul vacancy daalein, jo aam taur par notification ke pehle page par di hoti hai. Dusra step: andaaz applicants daalein — agar khabar me "lagbhag 25 lakh form bhare" suna hai to 25 likh kar lakh wala option rakhein, aur agar kul sankhya pata hai to kul sankhya wala option chun kar seedha ankda daal dein. Teesra step, jo optional hai: apni category ki vacancy daalein, jo notification ki vacancy table me category ke hisaab se di hoti hai; chaaho to category ke andaaz applicants bhi lakh me daal dein. Result turant neeche dikh jayega — ek seat ke peeche kitne log, selection chance ka andaaz, har 1 lakh applicants par seat, aur ek chhota bar jo competition ki teevrata ko rang se dikhata hai. Ankde badal-badal kar aap alag-alag bhartiyon ki tulna bhi kar sakte hain aur tay kar sakte hain ki kis bharti par zyada mehnat lagani hai.</p>
+
+<h2>Hisaab Kaise Banta Hai — Udahaaran Ke Liye</h2>
+<p>Hisaab bahut seedha hai. <strong>Ek seat ke peeche log = kul applicants ÷ kul vacancy.</strong> <strong>Selection chance ka andaaz = (kul vacancy ÷ kul applicants) × 100.</strong> Aur <strong>har 1 lakh applicants par seat = kul vacancy ÷ (kul applicants ÷ 1,00,000)</strong>. Neeche diye gaye ankde kisi asal bharti ke nahi hain — ye sirf <strong>udahaaran ke liye</strong> hain taaki aapko hisaab samajh aaye:</p>
+<table>
+<tr><th>Udahaaran (kalpanik)</th><th>Vacancy</th><th>Applicants</th><th>Ek seat par log</th><th>Chance ka andaaz</th></tr>
+<tr><td>Chhoti bharti</td><td>100</td><td>10 lakh</td><td>10,000</td><td>0.01%</td></tr>
+<tr><td>Madhyam bharti</td><td>10,000</td><td>10 lakh</td><td>100</td><td>1%</td></tr>
+<tr><td>Badi bharti</td><td>1,00,000</td><td>10 lakh</td><td>10</td><td>10%</td></tr>
+</table>
+<p>Udahaaran se saaf dikhta hai ki applicants ek jaise hone par bhi vacancy badhne se ek seat ke peeche log tezi se ghat jate hain. Isi liye kisi bharti ko sirf "kitne lakh form bhare" sunkar mushkil ya aasan mat samjhein — vacancy ke saath jod kar dekhein. Saath hi ye bhi yaad rakhein ki form bharne walo me se bahut se log exam dene hi nahi aate, aur jo aate hain unme se taiyaari wale kam hote hain; isliye asal muqabla in ankdo se hamesha kam hota hai.</p>
+
+<div class="note"><strong>Zaroori disclaimer:</strong> Ye calculator sirf ek andaaz deta hai. Applicants ki asal sankhya aam taur par bharti ke baad hi pata chalti hai, aur asal competition cutoff, paper ke star aur aapki taiyaari par nirbhar karta hai. In ankdo ko antim sach mat maanein — taiyaari ki yojana banane ke liye inka use karein.</div>
+
+<h2>Aam Sawaal (FAQ)</h2>
+<div class="faq">
+<details><summary>Ek seat ke peeche kitne log hain, ye kaise nikalein?</summary><p>Kul applicants ko kul vacancy se bhaag (divide) kar dijiye. Udahaaran ke liye, agar 10 lakh applicants aur 10,000 vacancy hain to 10,00,000 ÷ 10,000 = 100, matlab ek seat ke peeche andaaz 100 log.</p></details>
+<details><summary>Selection chance percentage ka andaaz kaise banta hai?</summary><p>Selection chance ka andaaz = (kul vacancy ÷ kul applicants) × 100. Udahaaran ke liye 10,000 vacancy aur 10 lakh applicants par ye 1% banta hai. Ye sirf ankdo ka andaaz hai, asal selection aapki taiyaari aur cutoff par nirbhar karta hai.</p></details>
+<details><summary>Applicants lakh me kaise daalein?</summary><p>Calculator me applicants ke saath lakh wala option diya hai. Agar andaaz 25 lakh applicants hain to 25 likh kar lakh wala option chunein, calculator use 25,00,000 me badal lega. Chaaho to kul sankhya bhi seedha daal sakte hain.</p></details>
+<details><summary>Apni category ki vacancy daalne se kya fayda hai?</summary><p>Category ki vacancy daalne se pata chalta hai ki kul seat me aapki category ka hissa kitne pratishat hai. Agar category ke andaaz applicants bhi daalein to category ke andar ek seat ke peeche kitne log hain, ye bhi nikal aata hai.</p></details>
+<details><summary>Kya zyada competition ka matlab hai ki form bharna bekaar hai?</summary><p>Bilkul nahi. Ye calculator sirf ankdo ka andaaz deta hai. Asal me bahut se applicants taiyaari ke bina form bharte hain, aur selection hamesha cutoff aur aapki taiyaari par hota hai. Ankde dekh kar darne ke bajaye unhe taiyaari ki yojana banane me use karein.</p></details>
+<details><summary>Kya ye calculator asal applicants ki sankhya batata hai?</summary><p>Nahi, applicants ki sankhya aapko andaaz se daalni hoti hai, kyunki asal sankhya aam taur par bharti poori hone ke baad hi pata chalti hai. Isliye result ko sirf ek andaaz maanein, pakka ankda nahi.</p></details>
+</div>
+
+<h2>StudyGyaan par aur kaam ki cheezein</h2>
+<p class="links">
+<a href="/">Home</a>
+<a href="/tools/">Saare Free Tools</a>
+<a href="/form-photo-pack/">Form Photo Pack</a>
+<a href="/eligibility-job-finder/">Eligibility Job Finder</a>
+<a href="/govt-jobs">Latest Govt Jobs</a>
+</p>
+</main>
+<footer>StudyGyaan — Sarkari Naukri, Mock Test aur Study Material. Ye calculator sirf andaaz ke liye hai; asal competition cutoff aur taiyaari par hota hai.</footer>
+<script>
+/*LOGIC_START*/
+function calcCompetition(vacancy,applicants,catVacancy,catApplicants){
+  if(!(vacancy>0)||!(applicants>0))return null;
+  var result={
+    perSeat:applicants/vacancy,
+    chancePct:(vacancy/applicants)*100,
+    seatsPerLakh:vacancy/(applicants/100000),
+    catSharePct:null,
+    catPerSeat:null,
+    catChancePct:null
+  };
+  if(catVacancy>0){
+    result.catSharePct=(catVacancy/vacancy)*100;
+    if(catApplicants>0){
+      result.catPerSeat=catApplicants/catVacancy;
+      result.catChancePct=(catVacancy/catApplicants)*100;
+    }
+  }
+  return result;
+}
+function competitionBarPct(perSeat){
+  if(!(perSeat>0))return 0;
+  var pct=(Math.log10(perSeat)/4)*100;
+  if(pct<2)pct=2;
+  if(pct>100)pct=100;
+  return Math.round(pct);
+}
+/*LOGIC_END*/
+(function(){
+  var vacEl=document.getElementById('vacancy'),appEl=document.getElementById('applicants'),
+      unitEl=document.getElementById('applicantUnit'),catVacEl=document.getElementById('catVacancy'),
+      catAppEl=document.getElementById('catApplicants'),
+      big=document.getElementById('resultBig'),txt=document.getElementById('resultText'),
+      chanceEl=document.getElementById('statChance'),perLakhEl=document.getElementById('statPerLakh'),
+      catEl=document.getElementById('statCat'),catLabel=document.getElementById('statCatLabel'),
+      bar=document.getElementById('compBar'),barLabel=document.getElementById('barLabel');
+  function fmt(n){
+    if(n>=100)return Math.round(n).toLocaleString('en-IN');
+    if(n>=10)return (Math.round(n*10)/10).toLocaleString('en-IN');
+    return (Math.round(n*100)/100).toLocaleString('en-IN');
+  }
+  function fmtPct(n){
+    if(n>=1)return fmt(n)+'%';
+    if(n>=0.01)return (Math.round(n*1000)/1000)+'%';
+    return (Math.round(n*10000)/10000)+'%';
+  }
+  function calc(){
+    var vacancy=parseFloat(vacEl.value);
+    var applicants=parseFloat(appEl.value);
+    if(unitEl.value==='lakh')applicants=applicants*100000;
+    var catVacancy=parseFloat(catVacEl.value);
+    var catApplicants=parseFloat(catAppEl.value)*100000;
+    var r=calcCompetition(vacancy,applicants,catVacancy,catApplicants);
+    if(!r){
+      big.textContent='—';
+      txt.textContent='Vacancy aur applicants daalte hi result yahan dikhega.';
+      chanceEl.textContent='—';perLakhEl.textContent='—';catEl.textContent='—';
+      catLabel.textContent='Category ki jaankari';
+      bar.style.width='0%';barLabel.textContent='—';
+      return;
+    }
+    txt.textContent='Andaaz: '+fmt(vacancy)+' seat ke peeche '+fmt(applicants)+' applicants';
+    big.textContent='1 seat : '+fmt(r.perSeat)+' log';
+    chanceEl.textContent=fmtPct(r.chancePct);
+    perLakhEl.textContent=fmt(r.seatsPerLakh)+' seat';
+    if(r.catPerSeat!==null){
+      catEl.textContent='1 : '+fmt(r.catPerSeat);
+      catLabel.textContent='Category me 1 seat par log (chance andaaz '+fmtPct(r.catChancePct)+')';
+    }else if(r.catSharePct!==null){
+      catEl.textContent=fmt(r.catSharePct)+'%';
+      catLabel.textContent='Kul seat me aapki category ka hissa';
+    }else{
+      catEl.textContent='—';
+      catLabel.textContent='Category vacancy daalein to yahan dikhega';
+    }
+    var pct=competitionBarPct(r.perSeat);
+    bar.style.width=pct+'%';
+    bar.className='bar'+(r.perSeat>=1000?' hot':'');
+    barLabel.textContent=r.perSeat>=1000?'Bahut zyada (1 seat par 1000+ log)':
+      r.perSeat>=100?'Zyada (1 seat par 100+ log)':
+      r.perSeat>=10?'Madhyam (1 seat par 10+ log)':'Kam (1 seat par 10 se kam log)';
+  }
+  [vacEl,appEl,unitEl,catVacEl,catAppEl].forEach(function(el){
+    el.addEventListener('input',calc);el.addEventListener('change',calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

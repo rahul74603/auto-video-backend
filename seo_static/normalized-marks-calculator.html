@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normalized Marks Calculator — SSC RRB Marks Andaaz</title>
+<meta name="description" content="SSC aur RRB ke normalization formula se apne raw marks ka normalized marks andaaz nikalein. Shift mean aur top 0.1% average ke saath free calculator.">
+<link rel="canonical" href="https://studygyaan.in/normalized-marks-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Normalized Marks Calculator — SSC / RRB Normalized Marks Andaaz">
+<meta property="og:description" content="Raw marks se normalized marks ka andaaz kaise lagta hai? SSC/RRB formula, udaharan aur saral mode ke saath samjhein.">
+<meta property="og:url" content="https://studygyaan.in/normalized-marks-calculator/">
+<meta property="og:image" content="https://studygyaan.in/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Normalized marks kya hote hain?","acceptedAnswer":{"@type":"Answer","text":"Jab exam kai shifts me hota hai aur har shift ka paper mushkil-aasaan alag hota hai, to sabke marks ek barabar scale par laane ke liye normalization kiya jata hai. Isse mushkil shift wale ko nuksan aur aasaan shift wale ko galat fayda nahi milta."}},
+{"@type":"Question","name":"SSC aur RRB ka normalization formula kya hai?","acceptedAnswer":{"@type":"Answer","text":"2019 se chala aa raha aam formula: Normalized = ((sab shifts ke top 0.1% average − sab shifts ka mean) ÷ (meri shift ke top 0.1% average − meri shift ka mean)) × (raw marks − meri shift ka mean) + sab shifts ka mean. Official formula aur ankde exam body ke paas hote hain."}},
+{"@type":"Question","name":"Kya normalized marks raw marks se kam bhi ho sakte hain?","acceptedAnswer":{"@type":"Answer","text":"Haan. Agar aapki shift aasaan thi (shift ka mean zyada tha), to normalized marks raw marks se kam ho sakte hain. Agar shift mushkil thi, to normalized marks badh sakte hain."}},
+{"@type":"Question","name":"Kya ye calculator mera pakka normalized score bata dega?","acceptedAnswer":{"@type":"Answer","text":"Nahi. Ye sirf andaaz hai. Exam body (SSC/RRB) shift ke mean aur top 0.1% ke asal ankde public nahi karti, isliye pakka normalized score sirf official scorecard par hi milega."}},
+{"@type":"Question","name":"Shift ka mean aur top 0.1% average kahan se milega?","acceptedAnswer":{"@type":"Answer","text":"Ye ankde official taur par public nahi hote. Kuch coaching aur students answer key ke aadhaar par andaaz lagate hain, lekin wo andaaz hi rehta hai. Isiliye is tool ka result bhi sirf andaaz samjhein."}},
+{"@type":"Question","name":"Raw marks answer key se kaise nikalein?","acceptedAnswer":{"@type":"Answer","text":"Apni response sheet ko official answer key se milakar sahi jawabon ke marks jodein aur negative marking ghata dein — wahi raw marks hain. StudyGyaan ke Answer Key Calculator se ye hisaab aasaani se ho jata hai."}}
+]}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;color:#1c2430;line-height:1.65}
+header{background:#0d2b52;color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+header .tag{color:#7fd8cf;font-size:13px;margin-left:8px}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.3;margin:8px 0 12px}h2{font-size:21px;margin:28px 0 10px;color:#0d2b52}
+.card{background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(13,43,82,.06)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:13px;font-size:17px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff}
+input:focus,select:focus{outline:2px solid #0e7c7b;border-color:#0e7c7b}
+.result{margin-top:18px;background:#e7f7f2;border:1.5px solid #0e7c7b;border-radius:12px;padding:16px;text-align:center}
+.result .big{font-size:34px;font-weight:800;color:#0e7c7b}
+.result .formula{font-size:14px;color:#33404f;word-break:break-word}
+.warn{background:#fdecec;border:1.5px solid #b3261e;border-radius:12px;padding:16px;margin:18px 0}
+.note{background:#fff8e6;border:1px solid #ecd28a;border-radius:10px;padding:14px 16px;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #dfe4ee;padding:9px 12px;text-align:left}th{background:#0d2b52;color:#fff}
+.faq details{background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px 16px;margin:10px 0}
+.faq summary{font-weight:700;cursor:pointer}
+.links a{margin-right:14px;color:#0e7c7b;font-weight:600}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:#5a6577;font-size:14px}
+@media(max-width:560px){h1{font-size:23px}.result .big{font-size:28px}th,td{padding:7px 8px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><a href="https://studygyaan.in/">StudyGyaan</a><span class="tag">Sarkari Naukri • Free Tools</span></header>
+<main>
+<h1>Normalized Marks Calculator — SSC / RRB Normalized Marks ka Andaaz</h1>
+<p>SSC, RRB aur kai bade exams kai shifts me hote hain. Har shift ka paper ek jaisa mushkil nahi hota — kisi shift ka paper aasaan pad jata hai, kisi ka mushkil. Agar sirf raw marks par result bane to aasaan shift walo ko galat fayda aur mushkil shift walo ko nuksan hoga. Isi liye exam body <strong>normalization</strong> karti hai: sab shifts ke marks ko ek barabar scale par laaya jata hai, aur final merit <strong>normalized marks</strong> par banti hai. Ye calculator usi mashhoor formula se aapke raw marks ka <strong>andaaz</strong> nikalta hai jo SSC aur RRB 2019 se istemal karte aa rahe hain.</p>
+
+<div class="warn"><strong>Pehle ye samajh lein — ye sirf andaaz hai, pakka score nahi.</strong> Official normalized marks sirf exam body ke <strong>scorecard</strong> par milte hain. SSC/RRB apni shifts ke mean aur top 0.1% ke asal ankde public nahi karte, isliye koi bhi calculator — ye wala bhi — aapka pakka normalized score nahi bata sakta. Neeche bhare ankde ek udaharan hain; apne andaaz wale ankde daalkar sirf ye samjhein ki marks kis disha me aur lagbhag kitne badal sakte hain. Cutoff ka faisla is andaaz par mat lein.</div>
+
+<div class="card">
+<label for="mode">Mode chunein</label>
+<select id="mode">
+<option value="formula" selected>Formula mode — shift ke ankdo ke saath (SSC/RRB 2019 formula)</option>
+<option value="simple">Saral mode — andaaz badlav (+/− marks) jodkar</option>
+</select>
+
+<div id="formulaBox">
+<label for="raw">Mere raw marks (answer key se gine hue)</label>
+<input id="raw" type="number" inputmode="decimal" step="0.01" value="140">
+<label for="shiftMean">Meri shift ka mean (average marks)</label>
+<input id="shiftMean" type="number" inputmode="decimal" step="0.01" value="85">
+<label for="shiftTop">Meri shift ke top 0.1% candidates ka average</label>
+<input id="shiftTop" type="number" inputmode="decimal" step="0.01" value="175">
+<label for="allMean">Sab shifts ka mean (Mqg)</label>
+<input id="allMean" type="number" inputmode="decimal" step="0.01" value="90">
+<label for="allTop">Sab shifts ke top 0.1% candidates ka average</label>
+<input id="allTop" type="number" inputmode="decimal" step="0.01" value="180">
+</div>
+
+<div id="simpleBox" hidden>
+<label for="raw2">Mere raw marks</label>
+<input id="raw2" type="number" inputmode="decimal" step="0.01" value="140">
+<label for="delta">Andaaz badlav (+ marks badhenge / − marks ghatenge)</label>
+<input id="delta" type="number" inputmode="decimal" step="0.01" value="5">
+</div>
+
+<div class="result" id="result" aria-live="polite">
+<div id="resultText">Normalized marks (andaaz)</div>
+<div class="big" id="resultBig">—</div>
+<div class="formula" id="resultFormula"></div>
+</div>
+</div>
+
+<h2>Kaise Use Karein — Step by Step</h2>
+<p><strong>Formula mode:</strong> Pehle answer key se apne raw marks gin lein — sahi jawabon ke marks jodkar negative marking ghata dein. Phir apni shift ke mean aur top 0.1% average ka andaaz bharein, aur sab shifts ke mean (Mqg) aur top 0.1% average ka andaaz bharein. Upar ek udaharan pehle se bhara hai taaki aap dekh sakein ki ankde kaise kaam karte hain — use apne andaaz se badal dein. <strong>Saral mode:</strong> Agar aapko lagta hai ki aapki shift mushkil thi aur marks lagbhag 5 badh sakte hain, to raw marks me +5 jodkar final andaaz dekh lein; shift aasaan lagi ho to −5 jaisa negative badlav daalein. Dono mode me result sirf andaaz hai, kyunki asal shift ankde exam body public nahi karti.</p>
+
+<h2>Normalization Formula (SSC / RRB, 2019 se)</h2>
+<p>SSC aur RRB jis formula ka istemal karte aa rahe hain, uska aam roop ye hai:</p>
+<div class="note"><strong>Normalized Marks = ((Sab shifts ke top 0.1% average − Sab shifts ka mean) ÷ (Meri shift ke top 0.1% average − Meri shift ka mean)) × (Mere raw marks − Meri shift ka mean) + Sab shifts ka mean</strong></div>
+<p>Formula ka matlab saral hai. Pehle dekha jata hai ki aap apni shift ke average se kitna upar ya neeche hain. Phir us farak ko sab shifts ke scale par badla jata hai — mushkil shift me average se upar hona zyada keemti mana jata hai, aasaan shift me kam. Aakhir me sab shifts ka mean jodkar final normalized marks bante hain. Isi liye mushkil shift wale ke marks aam taur par badhte hain aur aasaan shift wale ke marks ghat bhi sakte hain. Dhyaan dein, exam body apne formula me chhote badlav kar sakti hai aur asal ankde usi ke paas hote hain — official jaankari ke liye exam body ki <strong>notification aur scorecard me pakka karein</strong>.</p>
+
+<h2>Udaharan — Ankdo ke Saath Samjhein</h2>
+<table>
+<tr><th>Cheez</th><th>Udaharan ke ankde</th></tr>
+<tr><td>Mere raw marks</td><td>140</td></tr>
+<tr><td>Meri shift ka mean</td><td>85</td></tr>
+<tr><td>Meri shift ke top 0.1% ka average</td><td>175</td></tr>
+<tr><td>Sab shifts ka mean (Mqg)</td><td>90</td></tr>
+<tr><td>Sab shifts ke top 0.1% ka average</td><td>180</td></tr>
+<tr><td><strong>Normalized marks (andaaz)</strong></td><td><strong>145</strong></td></tr>
+</table>
+<p>Hisaab: ((180 − 90) ÷ (175 − 85)) × (140 − 85) + 90 = (90 ÷ 90) × 55 + 90 = <strong>145</strong>. Matlab is udaharan me shift aam se thodi mushkil thi (shift mean 85, sabka mean 90), isliye 140 raw marks badhkar lagbhag 145 ho gaye. Agar ulta hota — aapki shift ka mean sabke mean se zyada hota — to normalized marks raw se kam bhi ho sakte the. Ye udaharan sirf formula samjhane ke liye hai; asal ankde alag honge aur pakka score scorecard par hi milega.</p>
+
+<h2>Raw Marks Sahi Ginna Sabse Pehla Kadam Hai</h2>
+<p>Normalization ka andaaz tabhi kaam ka hai jab raw marks sahi gine hon. Apni response sheet ko official answer key se milayein, har sahi jawab ke marks jodein aur galat jawabon ki negative marking (jitni notification me di ho) ghata dein. Kuch exams me ek sawaal ke marks alag-alag section me alag hote hain, isliye section-wise hisaab dhyaan se karein. StudyGyaan ka <a href="https://studygyaan.in/answer-key-calculator/">Answer Key Calculator</a> ye hisaab aasaani se kar deta hai. Raw marks mil jayein to upar formula mode me apna andaaz lagayein — lekin yaad rakhein, shift ke asal mean aur top 0.1% ankde public nahi hote, isliye result ko sirf disha samajhne ke liye istemal karein, cutoff ka pakka faisla scorecard aane par hi hoga.</p>
+
+<h2>Aam Sawaal (FAQ)</h2>
+<div class="faq">
+<details><summary>Normalized marks kya hote hain?</summary><p>Jab exam kai shifts me hota hai aur har shift ka paper mushkil-aasaan alag hota hai, to sabke marks ek barabar scale par laane ke liye normalization kiya jata hai. Isse mushkil shift wale ko nuksan aur aasaan shift wale ko galat fayda nahi milta.</p></details>
+<details><summary>SSC aur RRB ka normalization formula kya hai?</summary><p>2019 se chala aa raha aam formula: Normalized = ((sab shifts ke top 0.1% average − sab shifts ka mean) ÷ (meri shift ke top 0.1% average − meri shift ka mean)) × (raw marks − meri shift ka mean) + sab shifts ka mean. Official formula aur ankde exam body ke paas hote hain.</p></details>
+<details><summary>Kya normalized marks raw marks se kam bhi ho sakte hain?</summary><p>Haan. Agar aapki shift aasaan thi (shift ka mean zyada tha), to normalized marks raw marks se kam ho sakte hain. Agar shift mushkil thi, to normalized marks badh sakte hain.</p></details>
+<details><summary>Kya ye calculator mera pakka normalized score bata dega?</summary><p>Nahi. Ye sirf andaaz hai. Exam body (SSC/RRB) shift ke mean aur top 0.1% ke asal ankde public nahi karti, isliye pakka normalized score sirf official scorecard par hi milega.</p></details>
+<details><summary>Shift ka mean aur top 0.1% average kahan se milega?</summary><p>Ye ankde official taur par public nahi hote. Kuch coaching aur students answer key ke aadhaar par andaaz lagate hain, lekin wo andaaz hi rehta hai. Isiliye is tool ka result bhi sirf andaaz samjhein.</p></details>
+<details><summary>Raw marks answer key se kaise nikalein?</summary><p>Apni response sheet ko official answer key se milakar sahi jawabon ke marks jodein aur negative marking ghata dein — wahi raw marks hain. StudyGyaan ke Answer Key Calculator se ye hisaab aasaani se ho jata hai.</p></details>
+</div>
+
+<h2>StudyGyaan par aur kaam ki cheezein</h2>
+<p class="links">
+<a href="https://studygyaan.in/">Home</a>
+<a href="https://studygyaan.in/tools/">Saare Free Tools</a>
+<a href="https://studygyaan.in/eligibility-job-finder/">Eligibility Job Finder</a>
+<a href="https://studygyaan.in/answer-key-calculator/">Answer Key Calculator</a>
+<a href="https://studygyaan.in/govt-jobs">Latest Govt Jobs</a>
+<a href="https://studygyaan.in/age-relaxation-checker/">Age Relaxation Checker</a>
+</p>
+</main>
+<footer>StudyGyaan — Sarkari Naukri, Mock Test aur Study Material. Ye calculator sirf andaaz ke liye hai; official normalized marks scorecard par hi milenge.</footer>
+<script>
+var NormTool = (function(){
+  function num(v){ var n = parseFloat(v); return isNaN(n) ? null : n; }
+  function normalized(raw, shiftMean, shiftTop, allMean, allTop){
+    var vals = [raw, shiftMean, shiftTop, allMean, allTop].map(num);
+    if(vals.indexOf(null) !== -1) return {error:'Saare khaane me ankde bharein.'};
+    raw=vals[0]; shiftMean=vals[1]; shiftTop=vals[2]; allMean=vals[3]; allTop=vals[4];
+    var shiftSpread = shiftTop - shiftMean;
+    var allSpread = allTop - allMean;
+    if(shiftSpread === 0) return {error:'Shift ke top 0.1% average aur shift mean barabar nahi ho sakte — ankde check karein.'};
+    if(shiftSpread < 0 || allSpread < 0) return {error:'Top 0.1% average mean se zyada hona chahiye — ankde check karein.'};
+    var ratio = allSpread / shiftSpread;
+    var value = ratio * (raw - shiftMean) + allMean;
+    return {value:value, ratio:ratio, change:value-raw};
+  }
+  function simple(raw, delta){
+    var r = num(raw), d = num(delta);
+    if(r === null || d === null) return {error:'Raw marks aur andaaz badlav dono bharein.'};
+    return {value:r+d, change:d};
+  }
+  return {normalized:normalized, simple:simple};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = NormTool;
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var mode=$('mode'), formulaBox=$('formulaBox'), simpleBox=$('simpleBox'),
+      big=$('resultBig'), txt=$('resultText'), form=$('resultFormula');
+  function fmt(n){ return (Math.round(n*100)/100).toFixed(2).replace(/\.?0+$/,''); }
+  function signed(n){ return (n>0?'+':'')+fmt(n); }
+  function calc(){
+    var isFormula = mode.value==='formula';
+    formulaBox.hidden = !isFormula;
+    simpleBox.hidden = isFormula;
+    var r, raw;
+    if(isFormula){
+      raw = parseFloat($('raw').value);
+      r = NormTool.normalized($('raw').value, $('shiftMean').value, $('shiftTop').value,
+                              $('allMean').value, $('allTop').value);
+      if(r.error){ big.textContent='—'; txt.textContent=r.error; form.textContent=''; return; }
+      txt.textContent = 'Normalized marks (andaaz) — raw '+fmt(raw)+' se '+signed(r.change)+' ka badlav';
+      big.textContent = fmt(r.value);
+      form.textContent = 'Formula: (('+fmt(parseFloat($('allTop').value))+' − '+fmt(parseFloat($('allMean').value))+') ÷ ('+
+        fmt(parseFloat($('shiftTop').value))+' − '+fmt(parseFloat($('shiftMean').value))+')) × ('+fmt(raw)+' − '+
+        fmt(parseFloat($('shiftMean').value))+') + '+fmt(parseFloat($('allMean').value))+' = '+fmt(r.value)+
+        ' — ye sirf andaaz hai, pakka score scorecard par milega.';
+    } else {
+      raw = parseFloat($('raw2').value);
+      r = NormTool.simple($('raw2').value, $('delta').value);
+      if(r.error){ big.textContent='—'; txt.textContent=r.error; form.textContent=''; return; }
+      txt.textContent = 'Final marks (andaaz) — raw '+fmt(raw)+' me '+signed(r.change)+' jodkar';
+      big.textContent = fmt(r.value);
+      form.textContent = fmt(raw)+' '+(r.change>=0?'+ ':'− ')+fmt(Math.abs(r.change))+' = '+fmt(r.value)+
+        ' — ye sirf andaaz hai, pakka score scorecard par milega.';
+    }
+  }
+  ['mode','raw','shiftMean','shiftTop','allMean','allTop','raw2','delta'].forEach(function(id){
+    $(id).addEventListener('input',calc); $(id).addEventListener('change',calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

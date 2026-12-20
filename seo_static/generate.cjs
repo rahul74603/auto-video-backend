@@ -103,6 +103,14 @@ const STATIC_PAGES = [
   { path: "/tools/note-converter", priority: "0.7", freq: "monthly" },
   { path: "/tools/link-to-pdf", priority: "0.7", freq: "monthly" },
   { path: "/cgpa-to-percentage-calculator/", priority: "0.8", freq: "monthly" },
+  { path: "/eligibility-job-finder/", priority: "0.8", freq: "monthly" },
+  { path: "/answer-key-calculator/", priority: "0.8", freq: "monthly" },
+  { path: "/form-photo-pack/", priority: "0.8", freq: "monthly" },
+  { path: "/photo-name-date/", priority: "0.8", freq: "monthly" },
+  { path: "/age-relaxation-checker/", priority: "0.8", freq: "monthly" },
+  { path: "/normalized-marks-calculator/", priority: "0.8", freq: "monthly" },
+  { path: "/document-checklist-generator/", priority: "0.8", freq: "monthly" },
+  { path: "/vacancy-competition-calculator/", priority: "0.8", freq: "monthly" },
   { path: "/blog", priority: "0.9", freq: "daily" },
   { path: "/test", priority: "0.9", freq: "daily" },
   { path: "/web-stories", priority: "0.9", freq: "daily" },
@@ -863,6 +871,76 @@ async function main() {
   } catch (e) {
     console.error("⚠️ cgpa page copy error:", e.message);
   }
+
+
+  // 🧰 8 naye static tools (20 Dec 2026, Eric order) — CGPA pattern:
+  // seo_static/<slug>.html -> seo_out/<slug>/index.html (visitor+bot dono).
+  const NEW_TOOL_SLUGS = ["eligibility-job-finder", "answer-key-calculator", "form-photo-pack", "photo-name-date", "age-relaxation-checker", "normalized-marks-calculator", "document-checklist-generator", "vacancy-competition-calculator"];
+  for (const slug of NEW_TOOL_SLUGS) {
+    try {
+      const dir = path.join(OUT_DIR, slug);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.copyFileSync(path.join(__dirname, slug + ".html"), path.join(dir, "index.html"));
+      console.log("   ✅ " + slug + "/index.html (copied)");
+    } catch (e) { console.error("⚠️ " + slug + " copy error:", e.message); }
+  }
+  // 🎯 Eligibility Job Finder ka data — asal jobs se roz Daily SEO ke saath
+  // refresh. Qualification text se level andaaz; pakka na ho to null
+  // (page use "notification me pakka karein" section me rakhta hai).
+  try {
+    const qualLevel = (q) => {
+      // Post-wise bhartiyon me kai level ek saath likhe hote hain
+      // ("10th / ITI / B.Tech") — sabse kam level required mano, taaki
+      // kam padha student galat tareeke se bahar na ho; page par
+      // "notification me pakka karein" disclaimer hai hi.
+      const t = String(q || "").toLowerCase();
+      if (!t) return null;
+      const found = [];
+      if (/8th|class viii|middle school/.test(t)) found.push("8th");
+      if (/10th|matric|sslc|high school/.test(t)) found.push("10th");
+      if (/12th|intermediate|10\+2|higher secondary|\bhsc\b/.test(t)) found.push("12th");
+      if (/\biti\b|industrial training/.test(t)) found.push("ITI");
+      if (/diploma|polytechnic/.test(t)) found.push("Diploma");
+      if (/graduat|bachelor|b\.?tech|b\.?sc|b\.?a\b|b\.?com|mbbs|degree/.test(t)) found.push("Graduate");
+      if (/ph\.?d|post.?graduat|\bp\.?g\b|master|m\.?tech|m\.?sc|mba|\bmd\b|\bms\b/.test(t)) found.push("Post Graduate");
+      return found.length ? found[0] : null;
+    };
+    const numOrNull = (v) => { const n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return Number.isFinite(n) && n > 0 ? n : null; };
+    const stateOf = (loc) => {
+      const t = String(loc || "");
+      if (/all india/i.test(t)) return "All India";
+      const states = ["Uttar Pradesh","Bihar","Madhya Pradesh","Rajasthan","Maharashtra","West Bengal","Gujarat","Karnataka","Tamil Nadu","Andhra Pradesh","Telangana","Kerala","Punjab","Haryana","Delhi","Jharkhand","Odisha","Assam","Chhattisgarh","Uttarakhand","Himachal Pradesh","Jammu","Kashmir","Goa","Tripura","Manipur","Meghalaya","Nagaland","Arunachal","Mizoram","Sikkim","Puducherry","Chandigarh"];
+      const hit = states.find((s) => t.toLowerCase().includes(s.toLowerCase()));
+      return hit || "All India";
+    };
+    let parseLD = null;
+    try { parseLD = require("./seo_meta.cjs").parseLastDate; } catch {}
+    const today = new Date().toISOString().slice(0, 10);
+    const eligJobs = [];
+    for (const { id, data } of colls.jobs || []) {
+      if (!isIndexableDocument(data) || !hasUsefulTitle(data)) continue;
+      if ((data.type || "").toUpperCase() === "COURSE") continue;
+      const ld = parseLD ? parseLD(data.lastDate) : null;
+      if (ld && ld < today) continue;
+      const ql = qualLevel(data.qualification || data.eligibility);
+      eligJobs.push({
+        title: String(data.title || "").trim(),
+        url: `${WEBSITE_URL}/job/${data.slug || id}`,
+        qualification: ql ? [ql] : null,
+        minAge: numOrNull(data.minAge),
+        maxAge: numOrNull(data.ageLimit),
+        categoryRelaxation: { OBC: 3, SC: 5, ST: 5 },
+        state: stateOf(data.location),
+        lastDate: ld || null,
+        vacancies: numOrNull(data.vacancies),
+      });
+      if (eligJobs.length >= 300) break;
+    }
+    const eligDir = path.join(OUT_DIR, "eligibility-job-finder");
+    fs.mkdirSync(eligDir, { recursive: true });
+    fs.writeFileSync(path.join(eligDir, "jobs-data.json"), JSON.stringify({ generatedAt: new Date().toISOString(), source: "studygyaan-daily-seo", jobs: eligJobs }), "utf8");
+    console.log(`   ✅ eligibility-job-finder/jobs-data.json (${eligJobs.length} jobs)`);
+  } catch (e) { console.error("⚠️ jobs-data.json error:", e.message); }
 
   // 🛠️ /tools/ bot routing (20 Dec 2026): tools physical directory hai,
   // parent .htaccess ka bot rule wahan nahi pahunchta — bot ko 608B khaali

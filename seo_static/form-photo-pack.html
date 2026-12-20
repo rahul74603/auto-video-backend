@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Photo Pack — Photo, Signature, Thumb Ek File Me</title>
+<meta name="description" content="Photo, signature, thumb impression aur handwritten declaration ek JPG me jodein. 50/100/200 KB target size, 100% browser me — server par upload nahi hota.">
+<link rel="canonical" href="https://studygyaan.in/form-photo-pack/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Form Photo Pack — Photo, Signature, Thumb Ek File Me">
+<meta property="og:description" content="Sarkari form ke liye photo, signature, left thumb impression aur declaration ek hi JPG file me. Target KB size ke saath, bilkul free aur browser-local.">
+<meta property="og:url" content="https://studygyaan.in/form-photo-pack/">
+<meta property="og:image" content="https://studygyaan.in/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Form Photo Pack kya hai aur ye kis kaam aata hai?","acceptedAnswer":{"@type":"Answer","text":"Kai sarkari bharti formon me photo, signature, left thumb impression aur handwritten declaration alag-alag ya ek saath manga jata hai. Ye tool chaaro tasveeron ko ek hi safed background wali JPG file me jod deta hai, taaki upload ke samay baar-baar alag file na dhundhni pade."}},
+{"@type":"Question","name":"Kya meri photo ya signature server par upload hota hai?","acceptedAnswer":{"@type":"Answer","text":"Bilkul nahi. Ye tool 100% aapke browser ke andar canvas par kaam karta hai. Aapki photo, signature, thumb impression aur declaration kisi server par nahi bheje jate — file aapke phone ya computer par hi banti hai."}},
+{"@type":"Question","name":"Agar koi ek hissa, jaise thumb impression, na ho to kya hoga?","acceptedAnswer":{"@type":"Answer","text":"File phir bhi ban jayegi. Jo hissa aapne nahi diya, uski jagah safed (white) khaali rahegi aur wahan chhota sa note dikhega ki ye hissa nahi diya gaya. Baad me jab wo tasveer mil jaye to dobara pack bana sakte hain."}},
+{"@type":"Question","name":"File ka size 50 KB ya 100 KB se kam kaise rakhein?","acceptedAnswer":{"@type":"Answer","text":"Target size me 50, 100 ya 200 KB chunein, ya custom KB likhein. Tool JPG quality ko khud ghata-badha kar file ko target ke andar laane ki koshish karta hai aur final size KB me saaf dikhata hai. Agar tasveerein bahut badi hain to output width 600 px rakhne se size aur kam ho jata hai."}},
+{"@type":"Question","name":"Kaun sa layout chunein — photo upar signature neeche, ek column, ya 2x2 grid?","acceptedAnswer":{"@type":"Answer","text":"Agar form me sirf photo aur signature mukhya hain to 'Photo upar, Signature neeche' layout sahi hai. Chaaro hisse ek ke neeche ek chahiye to ek column wala layout lein. Chaaro hisse barabar mahatva ke hon aur file chhoti rakhni ho to 2x2 grid sabse santulit rehta hai."}},
+{"@type":"Question","name":"Declaration ki photo kaisi honi chahiye?","acceptedAnswer":{"@type":"Answer","text":"Declaration safed kagaz par kaale ya neele pen se saaf haath se likhein, phir achhi roshni me seedhi photo lein. Tasveer me kagaz ke kinare zyada na aayein aur likhawat padhne layak ho. Tool use safed background par bina kaate (fit karke) jodta hai."}}
+]}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;color:#1c2430;line-height:1.65}
+header{background:linear-gradient(90deg,#0b2a57,#123a7a 55%,#0e7c86);color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.3;margin:8px 0 12px}h2{font-size:21px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(18,58,122,.06)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:12px;font-size:16px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff}
+input[type=range]{padding:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:16px}.check input{width:auto}
+button{background:#0e7c86;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-size:17px;font-weight:700;cursor:pointer;width:100%;margin-top:18px}
+button:disabled{background:#9db8bc;cursor:not-allowed}
+canvas{max-width:100%;height:auto;display:block;margin:16px auto 4px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff}
+.result{margin-top:16px;background:#eaf2ff;border:1.5px solid #123a7a;border-radius:12px;padding:14px 16px;text-align:center}
+.result .big{font-size:26px;font-weight:800;color:#123a7a}
+.privacy{background:#e6f6f3;border:1.5px solid #0e7c86;border-radius:12px;padding:14px 16px;margin:16px 0}
+.note{background:#fff8e6;border:1px solid #ecd28a;border-radius:10px;padding:14px 16px}
+.faq details{background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px 16px;margin:10px 0}
+.faq summary{font-weight:700;cursor:pointer}
+.links a{margin-right:14px}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:#5a6577;font-size:14px}
+@media(max-width:560px){h1{font-size:23px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="/">StudyGyaan</a></header>
+<main>
+<h1>Form Photo Pack — Photo, Signature, Thumb aur Declaration Ek Hi File Me</h1>
+<p>Sarkari naukri ke online form bharte samay aksar chaar cheezein ek saath chahiye hoti hain — <strong>passport size photo</strong>, <strong>signature (hastakshar)</strong>, <strong>left thumb impression (baayein angoothe ka nishan)</strong> aur <strong>handwritten declaration</strong>. Kai formon me ye sab ek hi combined image ke roop me manga jata hai, aur kai baar file ka size bhi 50 KB ya 100 KB se zyada nahi hona chahiye. Ye free tool aapki chaaro tasveeron ko ek safed background wali saaf-suthri JPG file me jod deta hai. Aap layout chun sakte hain — photo upar aur signature neeche, chaaro hisse ek column me, ya 2x2 grid me. Output ki chaudai (width) 600, 800 ya 1000 pixel rakh sakte hain, JPG quality slider se badal sakte hain, aur target size dekar file ko seedha utne KB ke andar la sakte hain.</p>
+
+<div class="privacy"><strong>🔒 100% Browser-Local — Server Upload Bilkul Nahi:</strong> Aapki photo, signature, thumb impression aur declaration <strong>kisi server par upload nahi hote</strong>. Saara kaam aapke phone ya computer ke browser ke andar canvas par hota hai. Page band karte hi tasveerein browser ki memory se hat jati hain. Isiliye ye tool bina internet ke bhi, page ek baar khulne ke baad, kaam kar sakta hai.</div>
+
+<div class="card">
+<div class="grid2">
+<div><label for="in-photo">1. Photo chunein</label><input id="in-photo" type="file" accept="image/*"></div>
+<div><label for="in-signature">2. Signature chunein</label><input id="in-signature" type="file" accept="image/*"></div>
+<div><label for="in-thumb">3. Left Thumb Impression chunein</label><input id="in-thumb" type="file" accept="image/*"></div>
+<div><label for="in-declaration">4. Handwritten Declaration chunein</label><input id="in-declaration" type="file" accept="image/*"></div>
+</div>
+
+<label for="layout">Layout chunein</label>
+<select id="layout">
+<option value="photo-sign" selected>Photo upar, Signature neeche (thumb + declaration sabse neeche)</option>
+<option value="column">Chaaro hisse ek column me (ek ke neeche ek)</option>
+<option value="grid">2x2 Grid (do upar, do neeche)</option>
+</select>
+
+<label class="check"><input id="labels" type="checkbox" checked> Har hisse ke neeche label likhein (Photo / Signature / Left Thumb Impression / Declaration)</label>
+
+<div class="grid2">
+<div>
+<label for="outWidth">Output Width (pixel)</label>
+<select id="outWidth">
+<option value="600">600 px (chhoti file)</option>
+<option value="800" selected>800 px (santulit)</option>
+<option value="1000">1000 px (zyada saaf)</option>
+</select>
+</div>
+<div>
+<label for="target">Target File Size</label>
+<select id="target">
+<option value="50">50 KB ke andar</option>
+<option value="100" selected>100 KB ke andar</option>
+<option value="200">200 KB ke andar</option>
+<option value="custom">Custom KB…</option>
+<option value="manual">Target nahi — sirf quality slider</option>
+</select>
+</div>
+</div>
+
+<div id="customWrap" style="display:none">
+<label for="customKb">Custom Target (KB)</label>
+<input id="customKb" type="number" inputmode="numeric" min="5" max="2000" value="80">
+</div>
+
+<label for="quality">JPG Quality: <span id="qualityVal">85</span>% <span style="font-weight:400;color:#5a6577">(target size chuna ho to ye zyada-se-zyada quality ki seema hai)</span></label>
+<input id="quality" type="range" min="10" max="98" value="85">
+
+<canvas id="preview" width="800" height="1000"></canvas>
+<div class="result" aria-live="polite">
+<div id="statusText">Upar tasveerein chunein — preview yahan live dikhega. Koi hissa na ho to bhi file banegi, wo jagah safed rahegi.</div>
+<div class="big" id="sizeText">—</div>
+<div id="dimText"></div>
+</div>
+<button id="download" type="button">JPG Download Karein</button>
+</div>
+
+<h2>Kaise Use Karein — Step by Step</h2>
+<p><strong>Step 1:</strong> Chaaro khano me apni tasveerein chunein — photo, signature, left thumb impression aur handwritten declaration. Signature aur thumb impression safed kagaz par lekar achhi roshni me photo lein, taaki kinare saaf dikhein. Agar abhi koi ek hissa taiyaar nahi hai to use khaali chhod dein; file phir bhi banegi aur wo jagah safed rahegi, saath me chhota note bhi dikhega ki ye hissa nahi diya gaya.</p>
+<p><strong>Step 2:</strong> Layout chunein. Form me photo aur signature sabse upar manga gaya ho to pehla layout lein. Chaaro hisse ek ke neeche ek chahiye to column layout, aur file ki lambai kam rakhni ho to 2x2 grid sabse achha rehta hai. Label wala option on rakhne se har hisse ke neeche uska naam likha aata hai, jisse jaanch karne wale ko samajhne me aasani hoti hai; form me label mana ho to use band kar dein.</p>
+<p><strong>Step 3:</strong> Output width aur target size tay karein. Zyadaatar form 50 KB se 200 KB ke beech ki file maangte hain, isiliye target me wahi seema chunein jo form me likhi ho. Tool JPG quality ko khud ghata-badha kar file ko target ke andar laane ki poori koshish karta hai aur final size KB me saaf dikhata hai. Agar phir bhi size zyada aaye to width 600 pixel karke dobara download karein.</p>
+<p><strong>Step 4:</strong> Preview dekh kar tasalli karein ki koi hissa kata to nahi hai aur likhawat padhi ja rahi hai, phir <strong>JPG Download Karein</strong> button dabayein. File seedha aapke device me save hogi — beech me koi server nahi aata.</p>
+
+<div class="note"><strong>Zaroori note:</strong> Har bharti ka apna niyam hota hai — kuch form photo aur signature alag-alag maangte hain, kuch combined. Upload karne se pehle official notification me diya gaya size (KB) aur format zaroor padh lein. Thumb impression hamesha <strong>baayein (left) angoothe</strong> ka hi dein, jab tak notification me kuch aur na kaha gaya ho. Declaration wahi likhein jo notification me diya gaya ho, apne haath se, bina copy-paste ke.</div>
+
+<h2>Aam Sawaal (FAQ)</h2>
+<div class="faq">
+<details><summary>Form Photo Pack kya hai aur ye kis kaam aata hai?</summary><p>Kai sarkari bharti formon me photo, signature, left thumb impression aur handwritten declaration alag-alag ya ek saath manga jata hai. Ye tool chaaro tasveeron ko ek hi safed background wali JPG file me jod deta hai, taaki upload ke samay baar-baar alag file na dhundhni pade.</p></details>
+<details><summary>Kya meri photo ya signature server par upload hota hai?</summary><p>Bilkul nahi. Ye tool 100% aapke browser ke andar canvas par kaam karta hai. Aapki photo, signature, thumb impression aur declaration kisi server par nahi bheje jate — file aapke phone ya computer par hi banti hai.</p></details>
+<details><summary>Agar koi ek hissa, jaise thumb impression, na ho to kya hoga?</summary><p>File phir bhi ban jayegi. Jo hissa aapne nahi diya, uski jagah safed (white) khaali rahegi aur wahan chhota sa note dikhega ki ye hissa nahi diya gaya. Baad me jab wo tasveer mil jaye to dobara pack bana sakte hain.</p></details>
+<details><summary>File ka size 50 KB ya 100 KB se kam kaise rakhein?</summary><p>Target size me 50, 100 ya 200 KB chunein, ya custom KB likhein. Tool JPG quality ko khud ghata-badha kar file ko target ke andar laane ki koshish karta hai aur final size KB me saaf dikhata hai. Agar tasveerein bahut badi hain to output width 600 px rakhne se size aur kam ho jata hai.</p></details>
+<details><summary>Kaun sa layout chunein — photo upar signature neeche, ek column, ya 2x2 grid?</summary><p>Agar form me sirf photo aur signature mukhya hain to 'Photo upar, Signature neeche' layout sahi hai. Chaaro hisse ek ke neeche ek chahiye to ek column wala layout lein. Chaaro hisse barabar mahatva ke hon aur file chhoti rakhni ho to 2x2 grid sabse santulit rehta hai.</p></details>
+<details><summary>Declaration ki photo kaisi honi chahiye?</summary><p>Declaration safed kagaz par kaale ya neele pen se saaf haath se likhein, phir achhi roshni me seedhi photo lein. Tasveer me kagaz ke kinare zyada na aayein aur likhawat padhne layak ho. Tool use safed background par bina kaate (fit karke) jodta hai.</p></details>
+</div>
+
+<h2>StudyGyaan par aur kaam ki cheezein</h2>
+<p class="links">
+<a href="/">Home</a>
+<a href="/tools/">Saare Free Tools</a>
+<a href="/tools/photo-resizer">Photo Resizer</a>
+<a href="/document-checklist-generator/">Document Checklist Generator</a>
+<a href="/govt-jobs">Latest Govt Jobs</a>
+</p>
+</main>
+<footer>StudyGyaan — Sarkari Naukri, Mock Test aur Study Material. Ye tool sirf file taiyaar karne me madad karta hai; final size aur format hamesha official notification se milakar hi upload karein.</footer>
+<script>
+/*PURE-LOGIC-START*/
+function fitContain(imgW,imgH,boxW,boxH){
+  var s=Math.min(boxW/imgW,boxH/imgH);
+  var w=Math.round(imgW*s),h=Math.round(imgH*s);
+  return {w:w,h:h,x:Math.round((boxW-w)/2),y:Math.round((boxH-h)/2)};
+}
+function computeLayout(layout,W,showLabels){
+  var gap=Math.round(W*0.02),labelH=showLabels?Math.round(W*0.045):0,cells=[];
+  function cell(key,x,y,w,h){cells.push({key:key,x:x,y:y,w:w,h:h,labelH:labelH});return y+h+labelH+gap;}
+  var height;
+  if(layout==='column'){
+    var y=gap;
+    y=cell('photo',gap,y,W-2*gap,Math.round(W*0.72));
+    y=cell('signature',gap,y,W-2*gap,Math.round(W*0.32));
+    y=cell('thumb',gap,y,W-2*gap,Math.round(W*0.42));
+    y=cell('declaration',gap,y,W-2*gap,Math.round(W*0.48));
+    height=y;
+  }else if(layout==='grid'){
+    var cw=Math.floor((W-3*gap)/2),r1=Math.round(cw*0.95),r2=Math.round(cw*0.8),y1=gap;
+    cell('photo',gap,y1,cw,r1);
+    cell('signature',2*gap+cw,y1,cw,r1);
+    var y2=y1+r1+labelH+gap;
+    cell('thumb',gap,y2,cw,r2);
+    cell('declaration',2*gap+cw,y2,cw,r2);
+    height=y2+r2+labelH+gap;
+  }else{ /* photo-sign */
+    var y=gap;
+    y=cell('photo',gap,y,W-2*gap,Math.round(W*0.72));
+    y=cell('signature',gap,y,W-2*gap,Math.round(W*0.32));
+    var cw2=Math.floor((W-3*gap)/2),bh=Math.round(W*0.42);
+    cell('thumb',gap,y,cw2,bh);
+    cell('declaration',2*gap+cw2,y,cw2,bh);
+    height=y+bh+labelH+gap;
+  }
+  return {width:W,height:height,gap:gap,labelH:labelH,cells:cells};
+}
+async function searchQuality(estimateKB,targetKB,maxQuality){
+  var cap=(typeof maxQuality==='number'&&maxQuality>0.1)?Math.min(maxQuality,0.98):0.95;
+  var sizeCap=await estimateKB(cap);
+  if(sizeCap<=targetKB)return {quality:cap,sizeKB:sizeCap,withinTarget:true};
+  var lo=0.1,hi=cap,best=null;
+  var sizeLo=await estimateKB(lo);
+  if(sizeLo>targetKB)return {quality:lo,sizeKB:sizeLo,withinTarget:false};
+  best={quality:lo,sizeKB:sizeLo,withinTarget:true};
+  for(var i=0;i<10;i++){
+    var mid=(lo+hi)/2,size=await estimateKB(mid);
+    if(size<=targetKB){best={quality:mid,sizeKB:size,withinTarget:true};lo=mid;}
+    else{hi=mid;}
+  }
+  return best;
+}
+/*PURE-LOGIC-END*/
+(function(){
+  var PARTS=[
+    {key:'photo',label:'Photo',missing:'Photo nahi diya gaya'},
+    {key:'signature',label:'Signature',missing:'Signature nahi diya gaya'},
+    {key:'thumb',label:'Left Thumb Impression',missing:'Thumb impression nahi diya gaya'},
+    {key:'declaration',label:'Handwritten Declaration',missing:'Declaration nahi diya gaya'}
+  ];
+  var images={},canvas=document.getElementById('preview'),ctx=canvas.getContext('2d');
+  var layoutEl=document.getElementById('layout'),labelsEl=document.getElementById('labels'),
+      widthEl=document.getElementById('outWidth'),targetEl=document.getElementById('target'),
+      customWrap=document.getElementById('customWrap'),customKb=document.getElementById('customKb'),
+      qualityEl=document.getElementById('quality'),qualityVal=document.getElementById('qualityVal'),
+      statusText=document.getElementById('statusText'),sizeText=document.getElementById('sizeText'),
+      dimText=document.getElementById('dimText'),downloadBtn=document.getElementById('download');
+  var lastBlob=null,renderToken=0;
+
+  function draw(){
+    var W=parseInt(widthEl.value,10);
+    var lay=computeLayout(layoutEl.value,W,labelsEl.checked);
+    canvas.width=lay.width;canvas.height=lay.height;
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,lay.width,lay.height);
+    lay.cells.forEach(function(c){
+      var part=PARTS.filter(function(p){return p.key===c.key;})[0];
+      ctx.strokeStyle='#d5dbe8';ctx.lineWidth=Math.max(1,Math.round(W*0.002));
+      ctx.strokeRect(c.x,c.y,c.w,c.h);
+      var img=images[c.key];
+      if(img){
+        var f=fitContain(img.naturalWidth,img.naturalHeight,c.w,c.h);
+        ctx.drawImage(img,c.x+f.x,c.y+f.y,f.w,f.h);
+      }else{
+        ctx.fillStyle='#8a94a6';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font=Math.round(W*0.028)+'px system-ui,sans-serif';
+        ctx.fillText(part.missing,c.x+c.w/2,c.y+c.h/2);
+      }
+      if(c.labelH>0){
+        ctx.fillStyle='#123a7a';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font='600 '+Math.round(c.labelH*0.55)+'px system-ui,sans-serif';
+        ctx.fillText(part.label,c.x+c.w/2,c.y+c.h+c.labelH/2);
+      }
+    });
+    return lay;
+  }
+  function canvasBlob(quality){
+    return new Promise(function(resolve){
+      if(canvas.toBlob){canvas.toBlob(function(b){resolve(b);},'image/jpeg',quality);}
+      else{
+        var data=canvas.toDataURL('image/jpeg',quality);
+        var bin=atob(data.split(',')[1]),arr=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+        resolve(new Blob([arr],{type:'image/jpeg'}));
+      }
+    });
+  }
+  async function refresh(){
+    var token=++renderToken;
+    var lay=draw();
+    qualityVal.textContent=qualityEl.value;
+    customWrap.style.display=targetEl.value==='custom'?'block':'none';
+    var missing=PARTS.filter(function(p){return !images[p.key];}).map(function(p){return p.label;});
+    var maxQ=parseInt(qualityEl.value,10)/100;
+    var blob,note='';
+    if(targetEl.value==='manual'){
+      blob=await canvasBlob(maxQ);
+      note='Quality '+qualityEl.value+'% par banayi gayi file.';
+    }else{
+      var targetKB=targetEl.value==='custom'?Math.max(5,parseInt(customKb.value,10)||80):parseInt(targetEl.value,10);
+      var cache={};
+      var res=await searchQuality(async function(q){
+        var b=await canvasBlob(q);cache[q.toFixed(4)]=b;return b.size/1024;
+      },targetKB,maxQ);
+      blob=cache[res.quality.toFixed(4)]||await canvasBlob(res.quality);
+      note=res.withinTarget
+        ? 'Target '+targetKB+' KB ke andar hai (quality '+Math.round(res.quality*100)+'%).'
+        : 'Sabse kam quality par bhi file '+targetKB+' KB se badi hai — output width 600 px karke try karein.';
+    }
+    if(token!==renderToken)return;
+    lastBlob=blob;
+    sizeText.textContent=(blob.size/1024).toFixed(1)+' KB';
+    dimText.textContent='Size: '+lay.width+' × '+lay.height+' px · JPG · '+note;
+    statusText.textContent=missing.length
+      ? 'Note: '+missing.join(', ')+' nahi diya gaya — wo jagah safed rahegi. Baaki hisse taiyaar hain.'
+      : 'Chaaro hisse taiyaar hain. Preview dekh kar download karein.';
+  }
+  PARTS.forEach(function(part){
+    document.getElementById('in-'+part.key).addEventListener('change',function(e){
+      var file=e.target.files&&e.target.files[0];
+      if(!file){delete images[part.key];refresh();return;}
+      var url=URL.createObjectURL(file),img=new Image();
+      img.onload=function(){images[part.key]=img;URL.revokeObjectURL(url);refresh();};
+      img.onerror=function(){URL.revokeObjectURL(url);statusText.textContent=part.label+' ki file padhi nahi ja saki — dusri tasveer chunein.';};
+      img.src=url;
+    });
+  });
+  [layoutEl,labelsEl,widthEl,targetEl,customKb,qualityEl].forEach(function(el){
+    el.addEventListener('input',refresh);el.addEventListener('change',refresh);
+  });
+  downloadBtn.addEventListener('click',async function(){
+    await refresh();
+    if(!lastBlob)return;
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(lastBlob);
+    a.download='form-photo-pack.jpg';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

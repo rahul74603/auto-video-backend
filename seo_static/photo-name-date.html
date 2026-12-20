@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Par Naam Aur Date Likhein — Free Online Tool</title>
+<meta name="description" content="Passport photo par naam aur date (name & date stamp) lagayein. 413x531 ya 200x230 size, 20/50/100 KB target, JPG download. Photo browser me hi rehti hai.">
+<link rel="canonical" href="https://studygyaan.in/photo-name-date/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Photo Par Naam Aur Date Likhein — Free Online Tool">
+<meta property="og:description" content="Sarkari form ke liye photo par naam aur date ki patti lagayein. Passport size 413x531, target KB ke saath JPG download — 100% browser-local.">
+<meta property="og:url" content="https://studygyaan.in/photo-name-date/">
+<meta property="og:image" content="https://studygyaan.in/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Photo par naam aur date kyun likha jata hai?","acceptedAnswer":{"@type":"Answer","text":"Kai sarkari bharti aur pariksha formon me maanga jata hai ki photo par ummeedvaar ka naam aur photo khinchwane ki date saaf likhi ho, taaki purani photo ka istemal na ho aur pehchan aasan rahe. Ye tool wahi naam-date ki patti aapki photo par laga deta hai."}},
+{"@type":"Question","name":"Kya meri photo server par upload hoti hai?","acceptedAnswer":{"@type":"Answer","text":"Bilkul nahi. Ye tool 100% aapke browser ke andar canvas par kaam karta hai. Aapki photo kisi server par nahi bheji jati — naam-date wali nayi JPG aapke phone ya computer par hi banti hai."}},
+{"@type":"Question","name":"Passport size photo ke pixel kitne hote hain?","acceptedAnswer":{"@type":"Answer","text":"Aam passport size 3.5 x 4.5 cm hota hai, jo 300 DPI par lagbhag 413 x 531 pixel banta hai. Kai online form 200 x 230 pixel ki photo maangte hain. Is tool me dono preset diye hain, aur custom width-height bhi likh sakte hain."}},
+{"@type":"Question","name":"Naam-date ki patti photo ke andar lagayein ya neeche safed strip me?","acceptedAnswer":{"@type":"Answer","text":"Agar notification me kaha gaya ho ki naam aur date photo ke neeche safed hisse me ho, to 'photo ke neeche safed strip' chunein — wahan kaale aksharon me saaf padha jata hai. Agar kul size fix ho aur chehra bada rakhna ho to 'neeche patti' wala vikalp photo ke neeche hisse par safed outline ke saath naam-date likh deta hai. Dono me kul output size wahi rehta hai jo aapne chuna hai."}},
+{"@type":"Question","name":"Photo ka size 20 KB ya 50 KB se kam kaise karein?","acceptedAnswer":{"@type":"Answer","text":"Target size me 20, 50 ya 100 KB chunein, ya custom KB likhein. Tool JPG quality ko khud ghata-badha kar file ko target ke andar laane ki koshish karta hai aur final size KB me dikhata hai. Bahut chhota target ho to 200 x 230 wala size chunne se quality behtar bachi rehti hai."}},
+{"@type":"Question","name":"Date kis format me likhi jayegi?","acceptedAnswer":{"@type":"Answer","text":"Date DD/MM/YYYY format me likhi jati hai, jaise 20/12/2026. Default me aaj ki date aati hai, lekin aap calendar se koi bhi date chun sakte hain — wahi date likhein jo notification me maangi gayi ho, aam taur par photo khinchwane ki date."}}
+]}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;color:#1c2430;line-height:1.65}
+header{background:linear-gradient(90deg,#0b2a57,#123a7a 55%,#0e7c86);color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.3;margin:8px 0 12px}h2{font-size:21px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(18,58,122,.06)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:12px;font-size:16px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff}
+input[type=range]{padding:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+button{background:#0e7c86;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-size:17px;font-weight:700;cursor:pointer;width:100%;margin-top:18px}
+canvas{max-width:100%;height:auto;display:block;margin:16px auto 4px;border:1.5px solid #b9c4d8;border-radius:10px;background:#fff}
+.result{margin-top:16px;background:#eaf2ff;border:1.5px solid #123a7a;border-radius:12px;padding:14px 16px;text-align:center}
+.result .big{font-size:26px;font-weight:800;color:#123a7a}
+.privacy{background:#e6f6f3;border:1.5px solid #0e7c86;border-radius:12px;padding:14px 16px;margin:16px 0}
+.note{background:#fff8e6;border:1px solid #ecd28a;border-radius:10px;padding:14px 16px}
+.faq details{background:#fff;border:1px solid #dfe4ee;border-radius:10px;padding:12px 16px;margin:10px 0}
+.faq summary{font-weight:700;cursor:pointer}
+.links a{margin-right:14px}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:#5a6577;font-size:14px}
+@media(max-width:560px){h1{font-size:23px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="/">StudyGyaan</a></header>
+<main>
+<h1>Photo Par Naam Aur Date Likhein — Name &amp; Date Stamp Tool</h1>
+<p>Kai sarkari bharti, pariksha aur admission formon me shart hoti hai ki <strong>photo par ummeedvaar ka naam aur photo ki date</strong> saaf likhi honi chahiye. Studio jaakar nayi photo khinchwana har baar sambhav nahi hota, aur purani photo par haath se likhna bhi sahi nahi lagta. Ye free tool aapki maujooda photo par naam aur date ki saaf patti laga deta hai — bilkul waisi jaisi studio wali photo par hoti hai. Aap tay kar sakte hain ki patti photo ke neeche hisse par lage ya photo ke neeche alag safed strip me kaale aksharon me aaye. Output ka size passport wala <strong>413 × 531 pixel</strong>, form wala <strong>200 × 230 pixel</strong>, ya apni marzi ka custom size rakh sakte hain, aur file ko 20, 50 ya 100 KB ke target ke andar bhi la sakte hain.</p>
+
+<div class="privacy"><strong>🔒 100% Browser-Local — Server Upload Bilkul Nahi:</strong> Aapki photo <strong>kisi server par upload nahi hoti</strong>. Naam-date wali nayi tasveer aapke phone ya computer ke browser ke andar canvas par banti hai aur seedha aapke device me download hoti hai. Page band karte hi photo browser ki memory se hat jati hai.</div>
+
+<div class="card">
+<label for="in-photo">Apni photo chunein</label>
+<input id="in-photo" type="file" accept="image/*">
+
+<div class="grid2">
+<div>
+<label for="name">Naam (photo par likha jayega)</label>
+<input id="name" type="text" placeholder="Jaise: RAHUL KUMAR" autocomplete="name">
+</div>
+<div>
+<label for="date">Date</label>
+<input id="date" type="date">
+</div>
+</div>
+
+<label for="position">Naam-Date ki patti kahan lage?</label>
+<select id="position">
+<option value="strip" selected>Photo ke neeche safed strip (kaale akshar)</option>
+<option value="band">Photo ke neeche hisse par patti (safed akshar, kaali outline)</option>
+</select>
+
+<div class="grid2">
+<div>
+<label for="preset">Output Size</label>
+<select id="preset">
+<option value="413x531" selected>Passport — 413 × 531 px</option>
+<option value="200x230">Form Size — 200 × 230 px</option>
+<option value="custom">Custom Width / Height…</option>
+</select>
+</div>
+<div>
+<label for="target">Target File Size</label>
+<select id="target">
+<option value="20">20 KB ke andar</option>
+<option value="50" selected>50 KB ke andar</option>
+<option value="100">100 KB ke andar</option>
+<option value="custom">Custom KB…</option>
+<option value="manual">Target nahi — achhi quality</option>
+</select>
+</div>
+</div>
+
+<div id="customSizeWrap" class="grid2" style="display:none">
+<div><label for="customW">Custom Width (px)</label><input id="customW" type="number" inputmode="numeric" min="50" max="2000" value="350"></div>
+<div><label for="customH">Custom Height (px)</label><input id="customH" type="number" inputmode="numeric" min="50" max="2000" value="450"></div>
+</div>
+
+<div id="customKbWrap" style="display:none">
+<label for="customKb">Custom Target (KB)</label>
+<input id="customKb" type="number" inputmode="numeric" min="5" max="2000" value="30">
+</div>
+
+<label for="fontSize">Akshar ka size (font size): <span id="fontVal">28</span> px</label>
+<input id="fontSize" type="range" min="12" max="64" value="28">
+
+<canvas id="preview" width="413" height="531"></canvas>
+<div class="result" aria-live="polite">
+<div id="statusText">Photo chunein aur naam likhein — preview yahan live dikhega.</div>
+<div class="big" id="sizeText">—</div>
+<div id="dimText"></div>
+</div>
+<button id="download" type="button">JPG Download Karein</button>
+</div>
+
+<h2>Kaise Use Karein — Step by Step</h2>
+<p><strong>Step 1:</strong> Apni saaf, seedhi photo chunein — chehra saamne ki ore, halki background, bina topi aur bina kaale chashme ke. Photo jitni saaf hogi, naam-date wali final file utni hi achhi banegi. Tool photo ko beech se crop karke chune gaye size me fit karta hai, isiliye chehra photo ke beech me rakhein taaki kata na jaye.</p>
+<p><strong>Step 2:</strong> Apna naam waisa hi likhein jaisa form me bhara hai — aam taur par bade aksharon (capital letters) me. Date me default aaj ki date aati hai; agar notification me photo khinchwane ki date ya koi nishchit date maangi gayi ho to calendar se wahi date chunein. Date photo par DD/MM/YYYY format me likhi jayegi, jaise 20/12/2026.</p>
+<p><strong>Step 3:</strong> Patti ki jagah aur output size chunein. Safed strip wala vikalp sabse saaf padha jata hai aur zyadaatar formon me wahi chalta hai; isme kul size wahi rehta hai jo aapne chuna hai, photo thodi si chhoti ho jati hai aur neeche naam-date ki safed patti jud jati hai. Agar chehra bada rakhna hai to photo ke neeche hisse par patti wala vikalp lein, jahan safed akshar kaali outline ke saath har background par padhe jate hain. Akshar ka size slider se itna rakhein ki naam ek line me saaf aa jaye.</p>
+<p><strong>Step 4:</strong> Target file size form ki seema ke hisaab se chunein — kai form 20 KB ya 50 KB se badi photo nahi lete. Tool JPG quality khud ghata-badha kar file ko target ke andar laane ki koshish karta hai aur final size KB me dikhata hai. Preview dekh kar tasalli karein, phir <strong>JPG Download Karein</strong> dabayein.</p>
+
+<div class="note"><strong>Zaroori note:</strong> Naam ki spelling aur date hamesha official notification aur apne form se milakar likhein — galat naam ya purani date par form reject ho sakta hai. Kuch bhartiyon me naam-date wali photo hi maangi jati hai aur kuch me bina naam wali; upload se pehle notification ki photo wali shart zaroor padh lein. Agar form me photo ka size centimeter me diya ho to passport preset (413 × 531 px) aam taur par sahi rehta hai.</div>
+
+<h2>Aam Sawaal (FAQ)</h2>
+<div class="faq">
+<details><summary>Photo par naam aur date kyun likha jata hai?</summary><p>Kai sarkari bharti aur pariksha formon me maanga jata hai ki photo par ummeedvaar ka naam aur photo khinchwane ki date saaf likhi ho, taaki purani photo ka istemal na ho aur pehchan aasan rahe. Ye tool wahi naam-date ki patti aapki photo par laga deta hai.</p></details>
+<details><summary>Kya meri photo server par upload hoti hai?</summary><p>Bilkul nahi. Ye tool 100% aapke browser ke andar canvas par kaam karta hai. Aapki photo kisi server par nahi bheji jati — naam-date wali nayi JPG aapke phone ya computer par hi banti hai.</p></details>
+<details><summary>Passport size photo ke pixel kitne hote hain?</summary><p>Aam passport size 3.5 x 4.5 cm hota hai, jo 300 DPI par lagbhag 413 x 531 pixel banta hai. Kai online form 200 x 230 pixel ki photo maangte hain. Is tool me dono preset diye hain, aur custom width-height bhi likh sakte hain.</p></details>
+<details><summary>Naam-date ki patti photo ke andar lagayein ya neeche safed strip me?</summary><p>Agar notification me kaha gaya ho ki naam aur date photo ke neeche safed hisse me ho, to 'photo ke neeche safed strip' chunein — wahan kaale aksharon me saaf padha jata hai. Agar kul size fix ho aur chehra bada rakhna ho to 'neeche patti' wala vikalp photo ke neeche hisse par safed outline ke saath naam-date likh deta hai. Dono me kul output size wahi rehta hai jo aapne chuna hai.</p></details>
+<details><summary>Photo ka size 20 KB ya 50 KB se kam kaise karein?</summary><p>Target size me 20, 50 ya 100 KB chunein, ya custom KB likhein. Tool JPG quality ko khud ghata-badha kar file ko target ke andar laane ki koshish karta hai aur final size KB me dikhata hai. Bahut chhota target ho to 200 x 230 wala size chunne se quality behtar bachi rehti hai.</p></details>
+<details><summary>Date kis format me likhi jayegi?</summary><p>Date DD/MM/YYYY format me likhi jati hai, jaise 20/12/2026. Default me aaj ki date aati hai, lekin aap calendar se koi bhi date chun sakte hain — wahi date likhein jo notification me maangi gayi ho, aam taur par photo khinchwane ki date.</p></details>
+</div>
+
+<h2>StudyGyaan par aur kaam ki cheezein</h2>
+<p class="links">
+<a href="/">Home</a>
+<a href="/tools/">Saare Free Tools</a>
+<a href="/tools/photo-resizer">Photo Resizer</a>
+<a href="/document-checklist-generator/">Document Checklist Generator</a>
+<a href="/govt-jobs">Latest Govt Jobs</a>
+</p>
+</main>
+<footer>StudyGyaan — Sarkari Naukri, Mock Test aur Study Material. Naam, date aur photo ka size hamesha official notification se milakar hi upload karein.</footer>
+<script>
+/*PURE-LOGIC-START*/
+function formatDateIN(iso){
+  if(!iso||typeof iso!=='string')return '';
+  var m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return '';
+  var y=+m[1],mo=+m[2],d=+m[3];
+  if(mo<1||mo>12||d<1||d>31)return '';
+  var dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return '';
+  return m[3]+'/'+m[2]+'/'+m[1];
+}
+function todayISO(now){
+  var d=now||new Date();
+  function p(n){return (n<10?'0':'')+n;}
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function coverCrop(imgW,imgH,boxW,boxH){
+  var s=Math.max(boxW/imgW,boxH/imgH);
+  var sw=Math.round(boxW/s),sh=Math.round(boxH/s);
+  return {sx:Math.round((imgW-sw)/2),sy:Math.round((imgH-sh)/2),sw:sw,sh:sh};
+}
+function stampLayout(W,H,position,fontSize,lineCount){
+  var lines=Math.max(1,lineCount||1);
+  var stripH=Math.round(fontSize*1.35*lines+fontSize*0.7);
+  if(stripH>H*0.6)stripH=Math.round(H*0.6);
+  if(position==='strip'){
+    return {width:W,height:H,photoH:H-stripH,stripY:H-stripH,stripH:stripH};
+  }
+  return {width:W,height:H,photoH:H,stripY:H-stripH,stripH:stripH};
+}
+async function searchQuality(estimateKB,targetKB,maxQuality){
+  var cap=(typeof maxQuality==='number'&&maxQuality>0.1)?Math.min(maxQuality,0.98):0.95;
+  var sizeCap=await estimateKB(cap);
+  if(sizeCap<=targetKB)return {quality:cap,sizeKB:sizeCap,withinTarget:true};
+  var lo=0.1,hi=cap;
+  var sizeLo=await estimateKB(lo);
+  if(sizeLo>targetKB)return {quality:lo,sizeKB:sizeLo,withinTarget:false};
+  var best={quality:lo,sizeKB:sizeLo,withinTarget:true};
+  for(var i=0;i<10;i++){
+    var mid=(lo+hi)/2,size=await estimateKB(mid);
+    if(size<=targetKB){best={quality:mid,sizeKB:size,withinTarget:true};lo=mid;}
+    else{hi=mid;}
+  }
+  return best;
+}
+/*PURE-LOGIC-END*/
+(function(){
+  var canvas=document.getElementById('preview'),ctx=canvas.getContext('2d');
+  var photoEl=document.getElementById('in-photo'),nameEl=document.getElementById('name'),
+      dateEl=document.getElementById('date'),posEl=document.getElementById('position'),
+      presetEl=document.getElementById('preset'),targetEl=document.getElementById('target'),
+      customSizeWrap=document.getElementById('customSizeWrap'),
+      customW=document.getElementById('customW'),customH=document.getElementById('customH'),
+      customKbWrap=document.getElementById('customKbWrap'),customKb=document.getElementById('customKb'),
+      fontEl=document.getElementById('fontSize'),fontVal=document.getElementById('fontVal'),
+      statusText=document.getElementById('statusText'),sizeText=document.getElementById('sizeText'),
+      dimText=document.getElementById('dimText'),downloadBtn=document.getElementById('download');
+  var img=null,lastBlob=null,renderToken=0;
+  dateEl.value=todayISO();
+
+  function outputSize(){
+    if(presetEl.value==='custom'){
+      return {w:Math.min(2000,Math.max(50,parseInt(customW.value,10)||350)),
+              h:Math.min(2000,Math.max(50,parseInt(customH.value,10)||450))};
+    }
+    var p=presetEl.value.split('x');
+    return {w:parseInt(p[0],10),h:parseInt(p[1],10)};
+  }
+  function draw(){
+    var size=outputSize(),W=size.w,H=size.h;
+    var name=nameEl.value.trim(),dateStr=formatDateIN(dateEl.value);
+    var lines=[];
+    if(name)lines.push(name);
+    if(dateStr)lines.push(dateStr);
+    var fontSize=parseInt(fontEl.value,10);
+    var lay=stampLayout(W,H,posEl.value,fontSize,Math.max(1,lines.length));
+    canvas.width=W;canvas.height=H;
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+    if(img){
+      var c=coverCrop(img.naturalWidth,img.naturalHeight,W,lay.photoH);
+      ctx.drawImage(img,c.sx,c.sy,c.sw,c.sh,0,0,W,lay.photoH);
+    }else{
+      var g=ctx.createLinearGradient(0,0,0,lay.photoH);
+      g.addColorStop(0,'#dbe6f5');g.addColorStop(1,'#aebfd9');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,lay.photoH);
+      ctx.fillStyle='#123a7a';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='600 '+Math.max(14,Math.round(W*0.055))+'px system-ui,sans-serif';
+      ctx.fillText('Yahan aapki photo aayegi',W/2,lay.photoH/2);
+    }
+    if(lines.length){
+      var lineH=fontSize*1.35;
+      var startY=lay.stripY+(lay.stripH-lineH*lines.length)/2+lineH/2;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='700 '+fontSize+'px system-ui,sans-serif';
+      lines.forEach(function(line,i){
+        var y=startY+i*lineH;
+        if(posEl.value==='strip'){
+          ctx.fillStyle='#111111';
+          ctx.fillText(line,W/2,y,W*0.96);
+        }else{
+          ctx.lineWidth=Math.max(2,Math.round(fontSize/7));
+          ctx.strokeStyle='rgba(0,0,0,0.85)';
+          ctx.strokeText(line,W/2,y,W*0.96);
+          ctx.fillStyle='#ffffff';
+          ctx.fillText(line,W/2,y,W*0.96);
+        }
+      });
+    }
+    return lay;
+  }
+  function canvasBlob(quality){
+    return new Promise(function(resolve){
+      if(canvas.toBlob){canvas.toBlob(function(b){resolve(b);},'image/jpeg',quality);}
+      else{
+        var data=canvas.toDataURL('image/jpeg',quality);
+        var bin=atob(data.split(',')[1]),arr=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+        resolve(new Blob([arr],{type:'image/jpeg'}));
+      }
+    });
+  }
+  async function refresh(){
+    var token=++renderToken;
+    var lay=draw();
+    fontVal.textContent=fontEl.value;
+    customSizeWrap.style.display=presetEl.value==='custom'?'grid':'none';
+    customKbWrap.style.display=targetEl.value==='custom'?'block':'none';
+    var blob,note='';
+    if(targetEl.value==='manual'){
+      blob=await canvasBlob(0.92);
+      note='Achhi quality (92%) par banayi gayi file.';
+    }else{
+      var targetKB=targetEl.value==='custom'?Math.max(5,parseInt(customKb.value,10)||30):parseInt(targetEl.value,10);
+      var cache={};
+      var res=await searchQuality(async function(q){
+        var b=await canvasBlob(q);cache[q.toFixed(4)]=b;return b.size/1024;
+      },targetKB,0.95);
+      blob=cache[res.quality.toFixed(4)]||await canvasBlob(res.quality);
+      note=res.withinTarget
+        ? 'Target '+targetKB+' KB ke andar hai (quality '+Math.round(res.quality*100)+'%).'
+        : 'Sabse kam quality par bhi file '+targetKB+' KB se badi hai — chhota output size (200 × 230) karke try karein.';
+    }
+    if(token!==renderToken)return;
+    lastBlob=blob;
+    sizeText.textContent=(blob.size/1024).toFixed(1)+' KB';
+    dimText.textContent='Size: '+lay.width+' × '+lay.height+' px · JPG · '+note;
+    statusText.textContent=img
+      ? 'Preview taiyaar hai. Naam aur date jaanch kar download karein.'
+      : 'Photo chunein aur naam likhein — preview yahan live dikhega.';
+  }
+  photoEl.addEventListener('change',function(e){
+    var file=e.target.files&&e.target.files[0];
+    if(!file){img=null;refresh();return;}
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){img=im;URL.revokeObjectURL(url);refresh();};
+    im.onerror=function(){URL.revokeObjectURL(url);statusText.textContent='Photo padhi nahi ja saki — dusri tasveer chunein.';};
+    im.src=url;
+  });
+  [nameEl,dateEl,posEl,presetEl,targetEl,customW,customH,customKb,fontEl].forEach(function(el){
+    el.addEventListener('input',refresh);el.addEventListener('change',refresh);
+  });
+  downloadBtn.addEventListener('click',async function(){
+    await refresh();
+    if(!lastBlob)return;
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(lastBlob);
+    a.download='photo-name-date.jpg';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
