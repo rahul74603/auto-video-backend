@@ -9,3 +9,12 @@
 RewriteEngine On
 RewriteCond %{HTTP_USER_AGENT} (googlebot|bingbot|duckduckbot|baiduspider|yandexbot|applebot|ahrefssiteaudit|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|perplexitybot|whatsapp|facebookexternalhit|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|headlesschrome|crawler|spider) [NC]
 RewriteRule ^(?!assets/)(.*)$ /meta.php [L]
+
+# Visitor SPA fallback: sub-directory .htaccess parent ke fallback rule ko
+# override kar deta hai, isliye /tools/<tool-name> jaise deep link visitor ko
+# 404 dene lage the (20 Dec live verify me pakda). Asli file/dir na ho to
+# tools app ka index.html do — bot upar wale rule se pehle hi meta.php ja
+# chuka hota hai, isliye bot par iska asar nahi.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
