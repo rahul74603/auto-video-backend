@@ -209,6 +209,9 @@ $desc = $entry['d'] ?? $DEFAULT_DESC;
 $img = $entry['img'] ?? $DEFAULT_IMG;
 $ogType = $entry['type'] ?? 'website';
 $canonical = $SITE . ($path === '/' ? '' : $path);
+// /tools asal me directory hai — asal URL trailing slash wala hai aur
+// sitemap me bhi wahi hai; bina slash wala canonical 301 par jaata tha.
+if ($path === '/tools') $canonical .= '/';
 $content = $entry['content'] ?? '';
 $ld = $entry['ld'] ?? [];
 

@@ -82,6 +82,24 @@ const STATIC_PAGES = [
   { path: "/syllabus", priority: "0.9", freq: "daily" },
   { path: "/admit-card", priority: "0.9", freq: "daily" },
   { path: "/tools/", priority: "0.8", freq: "weekly" },
+  // 🛠️ Tools sub-pages (20 Dec 2026): ye asal tool routes hain lekin sitemap
+  // me kabhi the hi nahi aur bot ko khaali SPA shell milta tha. Ab bot ko
+  // tools/.htaccess -> meta.php se asal content milta hai, isliye sitemap me
+  // bhi hain taaki Google inhe khoj sake.
+  { path: "/tools/photo-resizer", priority: "0.7", freq: "monthly" },
+  { path: "/tools/age-calculator", priority: "0.7", freq: "monthly" },
+  { path: "/tools/omr-generator", priority: "0.7", freq: "monthly" },
+  { path: "/tools/typing-test", priority: "0.7", freq: "monthly" },
+  { path: "/tools/resume-maker", priority: "0.7", freq: "monthly" },
+  { path: "/tools/pdf-compressor", priority: "0.7", freq: "monthly" },
+  { path: "/tools/image-to-pdf", priority: "0.7", freq: "monthly" },
+  { path: "/tools/image-converter", priority: "0.7", freq: "monthly" },
+  { path: "/tools/font-converter", priority: "0.7", freq: "monthly" },
+  { path: "/tools/salary-calculator", priority: "0.7", freq: "monthly" },
+  { path: "/tools/score-calculator", priority: "0.7", freq: "monthly" },
+  { path: "/tools/physical-calculator", priority: "0.7", freq: "monthly" },
+  { path: "/tools/cgpa-calculator", priority: "0.7", freq: "monthly" },
+  { path: "/tools/study-timer", priority: "0.7", freq: "monthly" },
   { path: "/cgpa-to-percentage-calculator/", priority: "0.8", freq: "monthly" },
   { path: "/blog", priority: "0.9", freq: "daily" },
   { path: "/test", priority: "0.9", freq: "daily" },
@@ -842,6 +860,20 @@ async function main() {
     console.log("   ✅ cgpa-to-percentage-calculator/index.html (copied)");
   } catch (e) {
     console.error("⚠️ cgpa page copy error:", e.message);
+  }
+
+  // 🛠️ /tools/ bot routing (20 Dec 2026): tools physical directory hai,
+  // parent .htaccess ka bot rule wahan nahi pahunchta — bot ko 608B khaali
+  // shell milta tha. tools/.htaccess sirf crawlers ko /meta.php bhejta hai;
+  // visitor ko wahi tools app milti hai. Visitor files (index.html/assets)
+  // yahan se kabhi overwrite nahi hoti.
+  try {
+    const toolsDir = path.join(OUT_DIR, "tools");
+    fs.mkdirSync(toolsDir, { recursive: true });
+    fs.copyFileSync(path.join(__dirname, "tools.htaccess"), path.join(toolsDir, ".htaccess"));
+    console.log("   ✅ tools/.htaccess (copied)");
+  } catch (e) {
+    console.error("⚠️ tools .htaccess copy error:", e.message);
   }
 
   try {

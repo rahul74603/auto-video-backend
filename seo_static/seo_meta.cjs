@@ -977,14 +977,46 @@ function buildMetaFiles(colls, opts = {}) {
   } catch (e) { /* calendar optional */ }
 
   // 🛠️ TOOLS page — bots ko tools list
+  // (20 Dec 2026: hub + saare sub-tools bot ko tools/.htaccess -> meta.php
+  // se milte hain; pehle physical directory ki wajah se bot ko sirf 608B
+  // khaali SPA shell milta tha. Links ab asal sub-tool URLs par hain,
+  // purane #anchor wale nahi.)
+  const TOOL_PAGES = [
+    ["photo-resizer", "Photo & Signature Resizer — Sarkari Form Photo 20KB/50KB", "Free Photo & Signature Resizer — sarkari form ke liye photo/signature ko 20KB, 50KB jaise exact size me resize karein, browser me hi, bina upload."],
+    ["age-calculator", "Age Calculator — Sarkari Naukri Age Eligibility Check", "Free Age Calculator — janm tithi se aaj ki umar saal-mahine-din me nikalein aur sarkari naukri ki age eligibility/limit check karein."],
+    ["omr-generator", "OMR Sheet Generator — Printable OMR Answer Sheet", "Free OMR Sheet Generator — practice ke liye printable OMR answer sheet banayein, questions ki sankhya khud chunein aur PDF/print nikalein."],
+    ["typing-test", "Typing Test — Hindi & English Typing Speed Test", "Free Typing Test — Hindi aur English typing speed (WPM) aur accuracy check karein, SSC/railway typing exam ki practice ke liye."],
+    ["resume-maker", "Resume Maker — Free Resume PDF Banayein", "Free Resume Maker — bina sign-up ke professional resume banayein aur high-quality PDF download karein, sarkari/private job ke liye."],
+    ["pdf-compressor", "PDF Compressor — PDF Size KB Me Kam Karein", "Free PDF Compressor — form upload ke liye PDF ka size 100KB/200KB jaise target tak kam karein, browser me hi."],
+    ["image-to-pdf", "Image to PDF Converter — Photo Se PDF Banayein", "Free Image to PDF — JPG/PNG photos ko ek PDF me badlein, sarkari form me document upload ke liye."],
+    ["image-converter", "Image Converter — JPG PNG WebP Convert Karein", "Free Image Converter — JPG, PNG aur WebP format aapas me badlein, browser me hi, bina upload."],
+    ["font-converter", "Font Converter — KrutiDev to Unicode Hindi Converter", "Free Hindi Font Converter — KrutiDev se Unicode (Mangal) aur Unicode se KrutiDev me text badlein."],
+    ["salary-calculator", "Salary Calculator — Sarkari Naukri Salary/DA Calculator", "Free Salary Calculator — basic pay par DA, HRA aur allowances jodkar sarkari naukri ki gross salary ka andaza nikalein."],
+    ["score-calculator", "Score Calculator — Negative Marking Ke Saath Marks", "Free Score Calculator — sahi/galat jawab aur negative marking ke saath exam ke kul marks nikalein."],
+    ["physical-calculator", "Physical / BMI Calculator — Army Bharti BMI Check", "Free Physical/BMI Calculator — height-weight se BMI nikalein, army/police bharti ke physical standards check karne ke liye."],
+    ["cgpa-calculator", "CGPA Calculator — CGPA Se Percentage Nikalein", "Free CGPA Calculator — CBSE formula Percentage = CGPA × 9.5 se CGPA ko percentage me badlein."],
+    ["study-timer", "Study Timer — Pomodoro Focus Timer", "Free Study Timer — Pomodoro technique se focus study sessions aur break ka time manage karein."],
+  ];
+  const toolLinks = TOOL_PAGES.map(([slug, name]) =>
+    `<li><a href="${SITE}/tools/${slug}">${name.split(" — ")[0]}</a></li>`).join("");
   pages["/tools"] = {
     t: "Sarkari Tools: Free Photo Resizer, Age Calculator & More",
     d: "Free sarkari form tools — photo/signature resizer (20KB/50KB), image compressor, age eligibility calculator, percentage calculator. 100% free.",
     img: DEFAULT_IMG,
     type: "website",
-    content: `<p>StudyGyaan ke free Sarkari Tools — form bharne ke saare kaam browser me hi.</p><h2>Available Tools</h2><ul><li><a href="${SITE}/tools#photo-resizer">Photo & Signature Resizer (20KB/50KB form-ready)</a></li><li><a href="${SITE}/tools#image-compressor">Image Compressor (KB target)</a></li><li><a href="${SITE}/tools#age-calculator">Age Calculator (eligibility check)</a></li><li><a href="${SITE}/tools#percentage-calculator">Percentage Calculator</a></li><li><a href="${SITE}/tools#word-counter">Word & Character Counter</a></li><li><a href="${SITE}/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a></li></ul><p><a href="${SITE}/govt-jobs">Latest Govt Jobs</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a></p>`,
+    content: `<p>StudyGyaan ke free Sarkari Tools — form bharne ke saare kaam browser me hi, bina sign-up.</p><h2>Available Tools</h2><ul>${toolLinks}<li><a href="${SITE}/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a></li></ul><p><a href="${SITE}/govt-jobs">Latest Govt Jobs</a> | <a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/test">Free Mock Tests</a></p>`,
     ld: [],
   };
+  for (const [slug, title, desc] of TOOL_PAGES) {
+    pages[`/tools/${slug}`] = {
+      t: title,
+      d: desc,
+      img: DEFAULT_IMG,
+      type: "website",
+      content: `<p>${desc}</p><p>Ye tool bilkul free hai aur aapke browser me hi chalta hai — koi sign-up nahi.</p><h2>Baaki Free Tools</h2><ul>${toolLinks}</ul><p><a href="${SITE}/tools/">Saare Free Sarkari Tools</a> | <a href="${SITE}/govt-jobs">Latest Govt Jobs</a> | <a href="${SITE}/test">Free Mock Tests</a></p>`,
+      ld: [],
+    };
+  }
 
   // 🧮 CGPA CALCULATOR page (19 Dec 2026, GSC question-query data par) —
   // asal page static HTML hai (generate.cjs deploy karta hai); ye entry
@@ -994,7 +1026,7 @@ function buildMetaFiles(colls, opts = {}) {
     d: "Free CGPA to Percentage Calculator — CBSE formula Percentage = CGPA × 9.5. 10 CGPA = 95%, 8.5 CGPA = 80.75%. Percentage se CGPA bhi nikalein.",
     img: DEFAULT_IMG,
     type: "website",
-    content: `<p>CGPA se percentage kaise nikale — CBSE formula: <strong>Percentage = CGPA × 9.5</strong>. 10 CGPA = 95%, 9.0 CGPA = 85.5%, 8.5 CGPA = 80.75%, 7.5 CGPA = 71.25%.</p><h2>Formula</h2><p>10 point scale (CBSE): Percentage = CGPA × 9.5. Percentage se CGPA: CGPA = Percentage ÷ 9.5. 4 point scale: (CGPA ÷ 4) × 100. 5 point scale: (CGPA ÷ 5) × 100.</p><p>Note: kuch university CGPA × 10 ya (CGPA − 0.5) × 10 wala formula use karti hain — sarkari form me apni university/board ka niyam hi likhein.</p><p><a href="${"${SITE}"}/tools">Saare Free Tools</a> | <a href="${"${SITE}"}/govt-jobs">Latest Govt Jobs</a> | <a href="${"${SITE}"}/test">Free Mock Tests</a> | <a href="${"${SITE}"}/blog">Blog</a></p>`,
+    content: `<p>CGPA se percentage kaise nikale — CBSE formula: <strong>Percentage = CGPA × 9.5</strong>. 10 CGPA = 95%, 9.0 CGPA = 85.5%, 8.5 CGPA = 80.75%, 7.5 CGPA = 71.25%.</p><h2>Formula</h2><p>10 point scale (CBSE): Percentage = CGPA × 9.5. Percentage se CGPA: CGPA = Percentage ÷ 9.5. 4 point scale: (CGPA ÷ 4) × 100. 5 point scale: (CGPA ÷ 5) × 100.</p><p>Note: kuch university CGPA × 10 ya (CGPA − 0.5) × 10 wala formula use karti hain — sarkari form me apni university/board ka niyam hi likhein.</p><p><a href="${"${SITE}"}/tools/">Saare Free Tools</a> | <a href="${"${SITE}"}/govt-jobs">Latest Govt Jobs</a> | <a href="${"${SITE}"}/test">Free Mock Tests</a> | <a href="${"${SITE}"}/blog">Blog</a></p>`,
     ld: [faqSchema([
       { question: "CGPA se percentage kaise nikale?", answer: "CBSE ke formula se Percentage = CGPA × 9.5. Example: 8.5 CGPA × 9.5 = 80.75%." },
       { question: "10 CGPA kitne percent hota hai?", answer: "CBSE formula (CGPA × 9.5) se 10 CGPA = 95%. Kuch university CGPA × 10 use karti hain, wahan 100% mana jata hai." },

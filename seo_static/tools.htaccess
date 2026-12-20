@@ -1,0 +1,11 @@
+# StudyGyaan /tools/ bot routing (20 Dec 2026 SEO experiment)
+# /tools/ ek physical directory hai, isliye parent .htaccess ka bot rule
+# yahan tak nahi pahunchta tha — Googlebot ko sirf 608B khaali SPA shell
+# milta tha (title ek, content zero, links zero). Ye file sirf crawlers ko
+# /meta.php bhejti hai jahan seo-meta-pages.json se asal title/description/
+# content/internal-links milte hain. Aam visitor par koi asar nahi —
+# use wahi tools app (index.html + assets) milti rahegi.
+# Assets (JS/CSS) bot ke liye bhi kabhi rewrite nahi honge.
+RewriteEngine On
+RewriteCond %{HTTP_USER_AGENT} (googlebot|bingbot|duckduckbot|baiduspider|yandexbot|applebot|ahrefssiteaudit|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|perplexitybot|whatsapp|facebookexternalhit|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|headlesschrome|crawler|spider) [NC]
+RewriteRule ^(?!assets/)(.*)$ /meta.php [L]
