@@ -1188,7 +1188,7 @@ function buildMetaFiles(colls, opts = {}) {
   addListing("/govt-jobs", {
     t: `Latest Govt Jobs ${YEAR_NOW} - सरकारी नौकरी | StudyGyaan`,
     d: `Sabhi Latest Government Jobs ${YEAR_NOW} ki jankari. SSC, Railway, Bank, Police, UPSC aur State PSC ki Vacancy, Syllabus aur Preparation Tips.`,
-    content: `<h2>Active Bhartiyan</h2><ul>${jobLinks(30)}</ul><p><a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/job/archive">All Govt Jobs</a></p>${archiveNav}`,
+    content: `<h2>Kaunsi Sarkari Naukri Main Bhar Sakta Hoon?</h2><p>Apni umar, qualification, category aur state daaliye — <a href="${SITE}/eligibility-job-finder/">Eligibility Job Finder</a> batayega kaunsi chal rahi bharti ke liye aap eligible hain, category age relaxation ke saath. Free tool, bina sign-up.</p><h2>Active Bhartiyan</h2><ul>${jobLinks(30)}</ul><p><a href="${SITE}/exam-calendar">Exam Calendar</a> | <a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/job/archive">All Govt Jobs</a></p>${archiveNav}`,
   });
 
   addListing("/results", {
@@ -1206,7 +1206,7 @@ function buildMetaFiles(colls, opts = {}) {
   addListing("/answer-key", {
     t: `Answer Key ${YEAR_NOW} - Sarkari Exam Answer Keys | StudyGyaan`,
     d: "Sabhi Government Exam ki Official Answer Key, Model Answer Key aur Response Sheet — direct PDF link ke saath.",
-    content: `<h2>Latest Answer Keys</h2><ul>${updatesByCategory("answer", 25)}</ul><p><a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>${archiveNav}`,
+    content: `<h2>Answer Key Se Marks Kaise Nikalein</h2><p>Official answer key aa gayi hai to apne sahi-galat jawab gin kar <a href="${SITE}/answer-key-calculator/">Answer Key Marks Calculator</a> se negative marking ke baad ke marks, percentage aur accuracy turant nikalein.</p><h2>Latest Answer Keys</h2><ul>${updatesByCategory("answer", 25)}</ul><p><a href="${SITE}/results">Results</a> | <a href="${SITE}/admit-card">Admit Cards</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a></p>${archiveNav}`,
   });
 
   addListing("/syllabus", {
@@ -1230,7 +1230,7 @@ function buildMetaFiles(colls, opts = {}) {
   addListing("/test", {
     t: "Free Online Mock Tests - Practice Sets | StudyGyaan",
     d: "SSC, Railway, Bank, Police ke Free Online Mock Tests. Bilingual Hindi+English Practice Sets with Timer.",
-    content: `<h2>Mock Tests</h2><ul>${collectionLinks(colls.mock_tests || [], "/test", 25)}</ul><p><a href="${SITE}/free-study-material">Free Study Material</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a> | <a href="${SITE}/test/archive">All Mock Tests</a></p>`,
+    content: `<h2>Answer Key Se Apne Marks Nikalein</h2><p>Exam ke baad answer key se apne marks khud nikalein — <a href="${SITE}/answer-key-calculator/">Answer Key Marks Calculator</a> me SSC CGL, CHSL, GD, RRB NTPC aur IBPS Clerk ke preset hain, negative marking, percentage aur accuracy turant milti hai. Free tool.</p><h2>Mock Tests</h2><ul>${collectionLinks(colls.mock_tests || [], "/test", 25)}</ul><p><a href="${SITE}/free-study-material">Free Study Material</a> | <a href="${SITE}/govt-jobs">Govt Jobs</a> | <a href="${SITE}/test/archive">All Mock Tests</a></p>`,
   });
 
   addListing("/web-stories", {
